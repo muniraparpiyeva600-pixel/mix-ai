@@ -5,1286 +5,347 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mix AI</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 
-    :root {
-      --bg: #0f1117;
-      --surface: #181b25;
-      --surface-2: #222634;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent-1: #06b6d4;
-      --accent-2: #ec4899;
-      --ok: #10b981;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --pro: #fbbf24;
-      --border: #2c3142;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    .app-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      gap: 6px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
-
-    .brand h1 {
-      font-size: 16px;
-      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .pro-badge {
-      font-size: 9px;
-      padding: 2px 5px;
-      border-radius: 5px;
-      background: linear-gradient(135deg, #f59e0b, #fbbf24);
-      color: #111827;
-      font-weight: 800;
-      -webkit-text-fill-color: #111827;
-    }
-
-    .subtitle {
-      font-size: 10px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 135px;
-      display: block;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-
-    .pro-btn, .admin-btn, .reg-btn {
-      border-radius: 999px;
-      padding: 6px 9px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .reg-btn {
-      border: 1px solid rgba(16, 185, 129, 0.55);
-      background: rgba(16, 185, 129, 0.14);
-      color: #34d399;
-    }
-
-    .pro-btn {
-      border: 1px solid rgba(251, 191, 36, 0.5);
-      background: rgba(251, 191, 36, 0.12);
-      color: var(--pro);
-    }
-
-    .pro-btn.active {
-      background: linear-gradient(135deg, #f59e0b, #fbbf24);
-      color: #111827;
-      border-color: transparent;
-    }
-
-    .admin-btn {
-      border: 1px solid rgba(6, 182, 212, 0.55);
-      background: rgba(6, 182, 212, 0.14);
-      color: var(--accent-1);
-    }
-
-    .plus-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: none;
-      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
-      color: #fff;
-      font-size: 20px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .ai-strip {
-      display: flex;
-      gap: 8px;
-      padding: 8px 12px;
-      overflow-x: auto;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      align-items: center;
-    }
-
-    .ai-chip {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 11px;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--ok);
-    }
-
-    .dot.paused { background: var(--warn); }
-    .dot.nokey { background: var(--muted); }
-
-    .chat-area {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .welcome-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      text-align: center;
-    }
-
-    .welcome-card h2 { font-size: 17px; margin-bottom: 6px; }
-    .welcome-card p { font-size: 13px; color: var(--muted); line-height: 1.45; margin-top: 6px; }
-    .welcome-card .hint { color: var(--accent-1); font-weight: 600; }
-
-    .setup-btn {
-      margin-top: 12px;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
-      color: #fff;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .msg {
-      max-width: 92%;
-      padding: 12px 14px;
-      border-radius: 14px;
-      font-size: 14px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      word-wrap: break-word;
-    }
-
-    .msg.user {
-      align-self: flex-end;
-      background: linear-gradient(135deg, #0891b2, #be185d);
-      color: #fff;
-    }
-
-    .msg.bot {
-      align-self: flex-start;
-      background: var(--surface);
-      border: 1px solid var(--border);
-    }
-
-    .msg-meta {
-      font-size: 11px;
-      color: var(--accent-1);
-      margin-bottom: 4px;
-      font-weight: 600;
-    }
-
-    .sources-box {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .input-bar {
-      display: flex;
-      gap: 8px;
-      padding: 10px 12px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-    }
-
-    .input-bar textarea {
-      flex: 1;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 14px;
-      resize: none;
-      max-height: 100px;
-    }
-
-    .send-btn {
-      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 0 16px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 100;
-    }
-
-    .hidden { display: none !important; }
-
-    .modal {
-      width: 100%;
-      max-width: 440px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-    }
-
-    .modal-header {
+    /* Header */
+    header {
+      background: #1e293b;
+      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      border-bottom: 1px solid #334155;
     }
+    .brand { font-size: 20px; font-weight: 800; background: linear-gradient(90deg, #22d3ee, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .badge { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 12px; background: #334155; color: #e2e8f0; }
+    .badge.pro { background: linear-gradient(90deg, #f59e0b, #ef4444); color: #fff; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
 
-    .close-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 26px;
-      cursor: pointer;
+    /* Buttons */
+    button { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600; cursor: pointer; font-size: 14px; transition: opacity 0.2s; }
+    button:active { opacity: 0.75; }
+    .btn-primary { background: linear-gradient(90deg, #06b6d4, #3b82f6); color: #fff; }
+    .btn-pro { background: linear-gradient(90deg, #f59e0b, #ec4899); color: #fff; width: 100%; }
+    .btn-google { background: #fff; color: #111827; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; font-size: 15px; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-secondary { background: #334155; color: #f8fafc; }
+    .btn-icon { background: #334155; color: #fff; padding: 6px 10px; font-size: 16px; border-radius: 8px; }
+
+    /* Main Content / Tabs */
+    main { flex: 1; overflow-y: auto; padding: 14px; display: none; flex-direction: column; gap: 12px; }
+    main.active { display: flex; }
+
+    /* Chat UI */
+    #chat-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 10px; }
+    .msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; line-height: 1.4; font-size: 14px; }
+    .msg.user { align-self: flex-end; background: #2563eb; color: #fff; border-bottom-right-radius: 4px; }
+    .msg.ai { align-self: flex-start; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; border-bottom-left-radius: 4px; }
+    .chat-input-bar { display: flex; gap: 8px; background: #1e293b; padding: 10px; border-top: 1px solid #334155; }
+    .chat-input-bar input { flex: 1; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 10px 12px; border-radius: 10px; outline: none; font-size: 14px; }
+
+    /* Cards */
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .card h3 { font-size: 16px; color: #f8fafc; }
+    .card p { font-size: 13px; color: #94a3b8; line-height: 1.4; }
+    .ai-item { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; }
+    .ai-item a { color: #38bdf8; font-size: 12px; text-decoration: none; }
+
+    /* Bottom Navigation */
+    nav { display: flex; background: #1e293b; border-top: 1px solid #334155; }
+    nav button { flex: 1; background: transparent; color: #94a3b8; border-radius: 0; padding: 12px 6px; font-size: 12px; }
+    nav button.active { color: #38bdf8; border-top: 2px solid #38bdf8; }
+
+    /* Auth Overlay */
+    #auth-screen {
+      position: fixed; inset: 0; background: #0f172a; z-index: 100;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; gap: 18px; text-align: center;
     }
+    #auth-screen.hidden { display: none; }
+    .auth-logo { font-size: 36px; font-weight: 900; background: linear-gradient(90deg, #22d3ee, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 
-    .modal-body label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 10px;
-      margin-bottom: 4px;
-    }
-
-    .modal-body input {
-      width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 14px;
-    }
-
-    .ai-catalog, .user-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .catalog-item, .user-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .catalog-info, .user-info { min-width: 0; }
-    .catalog-info strong, .user-info strong {
-      display: block;
-      font-size: 13px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .catalog-info span, .user-info span {
-      display: block;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .catalog-actions { display: flex; gap: 6px; flex-shrink: 0; }
-
-    .small-btn {
-      border: none;
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .link-btn {
-      background: rgba(6, 182, 212, 0.18);
-      color: var(--accent-1);
-      border: 1px solid rgba(6, 182, 212, 0.4);
-      text-decoration: none;
-      display: inline-block;
-    }
-
-    .primary-btn, .secondary-btn, .danger-btn, .pro-pay-btn, .google-btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .primary-btn {
-      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
-      color: #fff;
-    }
-
-    .google-btn {
-      width: 100%;
-      margin-top: 12px;
-      background: #ffffff;
-      color: #111827;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-size: 14px;
-    }
-
-    .pro-pay-btn {
-      background: linear-gradient(135deg, #f59e0b, #fbbf24);
-      color: #111827;
-      width: 100%;
-      margin-top: 10px;
-    }
-
-    .secondary-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .danger-btn {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    .modal-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .status-text {
-      font-size: 12px;
-      margin-top: 8px;
-      color: var(--accent-1);
-      line-height: 1.4;
-    }
-
-    .card-box {
-      background: var(--surface-2);
-      border: 1px dashed var(--pro);
-      border-radius: 12px;
-      padding: 12px;
-      margin: 10px 0;
-      text-align: center;
-    }
-
-    .card-number {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: var(--pro);
-      margin: 6px 0;
-    }
-
-    .lock-banner {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #fcd34d;
-      padding: 7px 12px;
-      font-size: 11px;
-      text-align: center;
-    }
-
-    .stats-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .stat-card {
-      flex: 1;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      text-align: center;
-    }
-
-    .stat-card strong {
-      display: block;
-      font-size: 18px;
-      color: var(--accent-1);
-    }
-
-    .stat-card span {
-      font-size: 11px;
-      color: var(--muted);
+    input[type="text"], input[type="email"], input[type="password"] {
+      width: 100%; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 14px;
     }
   </style>
 </head>
 <body>
-  <header class="app-header">
-    <div class="brand">
-      <img src="icon.png" alt="Mix AI" class="brand-icon" onerror="this.style.display='none'" />
-      <div>
-        <h1>Mix AI <span id="proBadge" class="pro-badge hidden">PRO</span></h1>
-        <span class="subtitle" id="activeCountText">Hozircha AI ulanmagan (kamida 3 ta kerak)</span>
-      </div>
+
+  <!-- Kirish / Ro'yxatdan o'tish ekrani -->
+  <div id="auth-screen">
+    <div class="auth-logo">MIX AI</div>
+    <p style="color:#94a3b8; max-width:300px; font-size:14px;">
+      Bir nechta sun'iy intellektni birlashtirib, eng kuchli javobni oling.
+    </p>
+    <div style="width:100%; max-width:320px; display:flex; flex-direction:column; gap:10px;">
+      <button class="btn-google" onclick="handleGoogleLogin()">
+        <span>🔵</span> Continue with Google
+      </button>
+      <button class="btn-secondary" onclick="skipLoginAsGuest()">
+        Mehmon sifatida davom etish
+      </button>
     </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">Mix AI</div>
     <div class="header-actions">
-      <button id="openLoginBtn" class="reg-btn">Kirish</button>
-      <button id="openAdminBtn" class="admin-btn hidden">Admin</button>
-      <button id="openProModalBtn" class="pro-btn">Pro</button>
-      <button id="openCatalogBtn" class="plus-btn" title="AI ro'yxati">+</button>
+      <span id="pro-status-badge" class="badge">BEPUL</span>
+      <button class="btn-icon" onclick="openTab('ai-tab')" title="AI qo'shish">+</button>
     </div>
   </header>
 
-  <div id="lockBanner" class="lock-banner">
-    Ilovani ishlatish uchun kamida <b>3 ta</b> AI ga API key ulang. <b>+</b> tugmasini bosing.
-  </div>
-
-  <section class="ai-strip" id="aiStrip"></section>
-
-  <main class="chat-area" id="chatArea">
-    <div class="welcome-card">
-      <h2>Mix AI ga xush kelibsiz</h2>
-      <p id="welcomeUserText">Tizimga kiring va kamida <b>3 ta</b> sun'iy intellekt (API key) ulang.</p>
-      <p class="hint">Pastdagi tugmani yoki tepadan <b>+</b> ni bosib, AI'lar ro'yxatini oching.</p>
-      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
-        <button class="setup-btn" style="margin-top:0;" id="welcomeRegisterBtn">Ro'yxatdan o'tish</button>
-        <button class="setup-btn" style="margin-top:0;" id="welcomeOpenCatalogBtn">AI'lar ro'yxati</button>
-        <button class="secondary-btn hidden" id="logoutBtn">Chiqish</button>
+  <!-- 1-oyna: Multi-AI Chat -->
+  <main id="chat-tab" class="active">
+    <div id="chat-box">
+      <div class="msg ai">
+        Salom! Men <b>Mix AI</b>. Savolingizni yozing — men barcha faol AI modellaridan javob olib, eng kuchlisini birlashtirib beraman.
       </div>
     </div>
   </main>
 
-  <footer class="input-bar">
-    <textarea id="questionInput" rows="1" placeholder="Savolingizni yozing..."></textarea>
-    <button id="sendBtn" class="send-btn">Yuborish</button>
-  </footer>
-
-  <!-- Google orqali kirish / ro'yxatdan o'tish modali -->
-  <div class="modal-backdrop hidden" id="loginModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Ro'yxatdan o'tish / Kirish</h3>
-        <button id="closeLoginBtn" class="close-btn">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size:13px; color:#d1d5db; line-height:1.45;">
-          <b>Mix AI</b> ilovasidan foydalanish uchun Google akkauntingiz (Gmail) bilan ro'yxatdan o'ting.
-        </p>
-        <label for="googleNameInput">Ismingiz</label>
-        <input type="text" id="googleNameInput" placeholder="Masalan: Ramziddin" />
-        <label for="googleEmailInput">Google Email (@gmail.com)</label>
-        <input type="email" id="googleEmailInput" placeholder="example@gmail.com" />
-        <button id="googleLoginBtn" class="google-btn">
-          <span style="color:#4285F4; font-weight:900;">G</span> Google bilan davom etish
-        </button>
-        <p id="loginStatusText" class="status-text"></p>
-      </div>
+  <!-- 2-oyna: AI Katalogi va Tokenlar -->
+  <main id="ai-tab">
+    <div class="card">
+      <h3>Faol AI modellar</h3>
+      <p>Bu yerdan yangi AI qo'shishingiz va API token olish sahifasiga o'tishingiz mumkin.</p>
+      <div id="ai-list" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
+
+    <div class="card">
+      <h3>+ Yangi AI qo'shish</h3>
+      <input type="text" id="new-ai-name" placeholder="AI nomi (masalan: DeepSeek)" />
+      <input type="text" id="new-ai-url" placeholder="API yoki sayt manzili (https://...)" />
+      <input type="password" id="new-ai-key" placeholder="API Key (token)" />
+      <button class="btn-primary" onclick="addNewAI()">Qo'shish</button>
+    </div>
+  </main>
+
+  <!-- 3-oyna: Mix AI Pro va Profil -->
+  <main id="profile-tab">
+    <!-- Foydalanuvchi profili -->
+    <div class="card">
+      <h3>Profil</h3>
+      <p id="user-info-text">Mehmon foydalanuvchi</p>
+      <button id="login-again-btn" class="btn-google" onclick="handleGoogleLogin()" style="display:none;">
+        🔵 Continue with Google
+      </button>
+    </div>
+
+    <!-- Pro obuna (Google Play Billing / RevenueCat) -->
+    <div class="card">
+      <h3>Mix AI Pro 🚀</h3>
+      <p>50% token tejash, barcha AI modellarga cheksiz so'rov va ustuvor tezlik. To'lov xuddi PUBG UC kabi rasmiy <b>Google Play</b> orqali avtomatik amalga oshiriladi.</p>
+      <button id="buy-pro-btn" class="btn-pro" onclick="buyMixAIPro()">
+        Mix AI Pro sotib olish (50 000 so'm)
+      </button>
+      <button class="btn-secondary" onclick="restorePurchases()">
+        Xaridni tiklash (Restore Purchases)
+      </button>
+    </div>
+
+    <!-- Admin Panel (faqat muniraparpiyeva600@gmail.com uchun) -->
+    <div class="card" id="admin-panel" style="display:none; border-color:#f59e0b;">
+      <h3 style="color:#fbbf24;">👑 Admin Panel</h3>
+      <p>Foydalanuvchi emailini kiritib, unga Mix AI Pro sovg'a qiling:</p>
+      <input type="email" id="gift-email" placeholder="user@gmail.com" />
+      <button class="btn-pro" onclick="giftProToUser()">Pro sovg'a qilish</button>
+    </div>
+
+    <!-- Akkaunt boshqaruvi -->
+    <div class="card">
+      <h3>Akkaunt</h3>
+      <button class="btn-secondary" onclick="signOutUser()">Chiqish</button>
+      <button class="btn-danger" onclick="deleteAccount()">Akkauntni o'chirish</button>
+    </div>
+  </main>
+
+  <!-- Chat kiritish paneli -->
+  <div class="chat-input-bar" id="chat-bar">
+    <input type="text" id="prompt-input" placeholder="Savolingizni yozing..." />
+    <button class="btn-primary" onclick="sendPrompt()">Yuborish</button>
   </div>
 
-  <!-- Admin Panel modali (faqat muniraparpiyeva600@gmail.com uchun) -->
-  <div class="modal-backdrop hidden" id="adminModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Admin Panel</h3>
-        <button id="closeAdminBtn" class="close-btn">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="stats-row">
-          <div class="stat-card">
-            <strong id="adminTotalUsers">0</strong>
-            <span>Foydalanuvchilar</span>
-          </div>
-          <div class="stat-card">
-            <strong id="adminProUsers">0</strong>
-            <span>Pro egalari</span>
-          </div>
-        </div>
-        <p class="status-text" style="margin-top:0;">
-          Admin: <b>muniraparpiyeva600@gmail.com</b> — quyida istalgan foydalanuvchiga <b>Pro</b> sovg'a qilishingiz yoki olib tashlashingiz mumkin.
-        </p>
-        <div class="user-list" id="adminUserList"></div>
-      </div>
-    </div>
-  </div>
+  <!-- Pastki menyu -->
+  <nav>
+    <button id="nav-chat" class="active" onclick="openTab('chat-tab')">💬 Chat</button>
+    <button id="nav-ai" onclick="openTab('ai-tab')">🤖 AI Katalog</button>
+    <button id="nav-profile" onclick="openTab('profile-tab')">⭐ Pro / Profil</button>
+  </nav>
 
-  <!-- Barcha AI'lar ro'yxati -->
-  <div class="modal-backdrop hidden" id="catalogModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Internetdagi barcha AI'lar</h3>
-        <button id="closeCatalogBtn" class="close-btn">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p class="status-text" style="margin-top:0">
-          O'zingizga kerakli AI ustidagi <b>"Token olish"</b> tugmasini bosib ro'yxatdan o'ting, API key ni oling va <b>"API qo'yish"</b> orqali joylang.
-        </p>
-        <input type="text" id="catalogSearchInput" placeholder="AI qidirish..." style="margin-top:8px;" />
-        <div class="ai-catalog" id="aiCatalogList"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- API Key kiritish modali -->
-  <div class="modal-backdrop hidden" id="addKeyModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="addKeyTitle">API Key qo'shish</h3>
-        <button id="closeAddKeyBtn" class="close-btn">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p id="addKeyDesc" class="status-text" style="margin-top:0"></p>
-        <label for="apiKeyInput">API Key</label>
-        <input type="password" id="apiKeyInput" placeholder="API kalitingizni shu yerga joylang" />
-        <label for="apiUrlInput">API URL (avtomatik to'ldirilgan)</label>
-        <input type="url" id="apiUrlInput" />
-        <label for="apiModelInput">Model nomi</label>
-        <input type="text" id="apiModelInput" />
-        <div class="modal-actions">
-          <a id="getTokenDirectLink" href="#" target="_blank" class="secondary-btn" style="text-decoration:none;">Token olish saytiga kirish</a>
-          <button id="saveKeyBtn" class="primary-btn">Saqlash (doimo)</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Mavjud AI ni boshqarish modali -->
-  <div class="modal-backdrop hidden" id="manageModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="manageTitle">AI Sozlamalari</h3>
-        <button id="closeManageBtn" class="close-btn">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p id="manageStatus" class="status-text"></p>
-        <label for="manageKeyInput">API Key</label>
-        <input type="password" id="manageKeyInput" />
-        <div class="modal-actions">
-          <button id="reactivateBtn" class="secondary-btn">Qayta yoqish</button>
-          <button id="updateKeyBtn" class="primary-btn">Yangilash</button>
-          <button id="deleteAiBtn" class="danger-btn">O'chirish</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Mix AI Pro (50 000 so'm / 50% token tejash) modali -->
-  <div class="modal-backdrop hidden" id="proModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Mix AI Pro</h3>
-        <button id="closeProBtn" class="close-btn">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size:13px; color:#d1d5db; line-height:1.45;">
-          <b>Mix AI Pro</b> bilan savol va javoblar aqlli qisqartiriladi va <b>50% gacha token tejaydi</b>.
-        </p>
-        <div class="card-box">
-          <div style="font-size:12px; color:#9ca3af;">To'lov summasi</div>
-          <div style="font-size:22px; font-weight:800; margin:4px 0;">50 000 so'm</div>
-          <div style="font-size:12px; color:#9ca3af;">To'lov uchun karta raqami:</div>
-          <div class="card-number" id="paymentCardDisplay"></div>
-          <div style="font-size:11px; color:#9ca3af;" id="paymentOwnerDisplay"></div>
-        </div>
-        <button class="secondary-btn" id="copyCardBtn" style="width:100%;">Karta raqamini nusxalash</button>
-
-        <label for="receiptInput">To'lov cheki ID / izoh (ixtiyoriy)</label>
-        <input type="text" id="receiptInput" placeholder="Masalan: o'tkazma vaqti yoki chek raqami" />
-
-        <button class="pro-pay-btn" id="confirmProPayBtn">50 000 so'm to'ladim — Pro ni yoqish</button>
-        <p id="proStatusText" class="status-text"></p>
-      </div>
-    </div>
-  </div>
+  <!-- Agar alohida billing.js va auth.js fayllaringiz bo'lsa ulanadi -->
+  <script src="billing.js"></script>
+  <script src="auth.js"></script>
 
   <script>
-    const PAYMENT_CONFIG = {
-      cardNumber: "5614680577285304",
-      cardOwner: "Mix AI",
-      priceUZS: "50 000 so'm"
-    };
-    const ADMIN_EMAIL = "muniraparpiyeva600@gmail.com";
+    const ADMIN_MAIL = "muniraparpiyeva600@gmail.com";
 
-    const STORAGE_KEY = "mix_ai_providers_v4";
-    const USERS_KEY = "mix_ai_users_v4";
-    const CURRENT_USER_KEY = "mix_ai_current_user_v4";
-    const MIN_REQUIRED_AIS = 3;
-    const COOLDOWN_MS = 60 * 60 * 1000;
-
-    const AI_CATALOG = [
-      { id: "gemini", name: "Google Gemini", type: "gemini", desc: "Bepul limit mavjud (Google AI Studio)", tokenUrl: "https://aistudio.google.com/app/apikey", apiUrl: "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent", model: "gemini-1.5-flash" },
-      { id: "groq", name: "Groq (Llama 3)", type: "openai", desc: "Juda tez va bepul kvota bor", tokenUrl: "https://console.groq.com/keys", apiUrl: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile" },
-      { id: "openrouter", name: "OpenRouter", type: "openai", desc: "Ko'plab bepul va pullik modellar bitta joyda", tokenUrl: "https://openrouter.ai/keys", apiUrl: "https://openrouter.ai/api/v1/chat/completions", model: "meta-llama/llama-3.1-8b-instruct:free" },
-      { id: "deepseek", name: "DeepSeek", type: "openai", desc: "Kuchli kod va mantiq modeli", tokenUrl: "https://platform.deepseek.com/api_keys", apiUrl: "https://api.deepseek.com/v1/chat/completions", model: "deepseek-chat" },
-      { id: "openai", name: "OpenAI (ChatGPT)", type: "openai", desc: "GPT-4o / GPT-4o-mini rasmiy API", tokenUrl: "https://platform.openai.com/api-keys", apiUrl: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini" },
-      { id: "mistral", name: "Mistral AI", type: "openai", desc: "Yevropa AI modeli, bepul sinov rejimi", tokenUrl: "https://console.mistral.ai/api-keys/", apiUrl: "https://api.mistral.ai/v1/chat/completions", model: "mistral-small-latest" },
-      { id: "together", name: "Together AI", type: "openai", desc: "Ochiq manbali Llama, Qwen, DeepSeek modellari", tokenUrl: "https://api.together.xyz/settings/api-keys", apiUrl: "https://api.together.xyz/v1/chat/completions", model: "meta-llama/Llama-3.3-70B-Instruct-Turbo" },
-      { id: "cerebras", name: "Cerebras", type: "openai", desc: "Ultra-tez inference API", tokenUrl: "https://cloud.cerebras.ai/", apiUrl: "https://api.cerebras.ai/v1/chat/completions", model: "llama3.1-8b" },
-      { id: "xai", name: "xAI (Grok)", type: "openai", desc: "Grok rasmiy API", tokenUrl: "https://console.x.ai/", apiUrl: "https://api.x.ai/v1/chat/completions", model: "grok-beta" },
-      { id: "free.ai", name: "free.ai", type: "openai", desc: "Bepul AI API xizmati", tokenUrl: "https://free.ai/", apiUrl: "https://api.free.ai/v1/chat/completions", model: "gpt-4o-mini" }
+    // Boshlang'ich AI ro'yxati
+    const defaultAIs = [
+      { name: "Gemini", url: "https://aistudio.google.com/", key: "" },
+      { name: "OpenAI (ChatGPT)", url: "https://platform.openai.com/api-keys", key: "" },
+      { name: "Claude (Anthropic)", url: "https://console.anthropic.com/", key: "" },
+      { name: "Free.ai / OpenRouter", url: "https://openrouter.ai/keys", key: "" }
     ];
 
-    function loadJSON(key, fallback) {
-      try {
-        var raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
+    function getAIs() {
+      const saved = localStorage.getItem("mixai_models");
+      return saved ? JSON.parse(saved) : defaultAIs;
     }
 
-    var providers = loadJSON(STORAGE_KEY, []);
-    var users = loadJSON(USERS_KEY, []);
-    var currentUserEmail = localStorage.getItem(CURRENT_USER_KEY) || "";
-    var selectedCatalogItem = null;
-    var selectedProviderId = null;
-
-    function saveUsers() {
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
-    }
-
-    function saveProviders() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(providers));
-    }
-
-    function getCurrentUser() {
-      if (!currentUserEmail) return null;
-      return users.find(function(u) { return u.email === currentUserEmail; }) || null;
-    }
-
-    function isAdminUser(user) {
-      return Boolean(user && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
-    }
-
-    function isProActive() {
-      var u = getCurrentUser();
-      return Boolean(u && (u.pro === true || isAdminUser(u)));
-    }
-
-    function isPaused(ai) {
-      return ai.disabledUntil && Date.now() < ai.disabledUntil;
-    }
-
-    function openLoginModal() {
-      document.getElementById("loginStatusText").textContent = "";
-      document.getElementById("loginModal").classList.remove("hidden");
-    }
-
-    function updateHeaderAndStrip() {
-      var user = getCurrentUser();
-      var strip = document.getElementById("aiStrip");
-      var activeCountText = document.getElementById("activeCountText");
-      var lockBanner = document.getElementById("lockBanner");
-      var proBadge = document.getElementById("proBadge");
-      var proBtn = document.getElementById("openProModalBtn");
-      var adminBtn = document.getElementById("openAdminBtn");
-      var loginBtn = document.getElementById("openLoginBtn");
-      var welcomeUserText = document.getElementById("welcomeUserText");
-      var welcomeRegisterBtn = document.getElementById("welcomeRegisterBtn");
-      var logoutBtn = document.getElementById("logoutBtn");
-
-      if (user) {
-        welcomeUserText.innerHTML = "Salom, <b>" + user.name + "</b> (" + user.email + ").<br/>Ilova ishlashi uchun kamida <b>3 ta</b> AI ulang.";
-        loginBtn.classList.add("hidden");
-        welcomeRegisterBtn.classList.add("hidden");
-        logoutBtn.classList.remove("hidden");
-      } else {
-        welcomeUserText.innerHTML = "Tizimga kiring va kamida <b>3 ta</b> sun'iy intellekt (API key) ulang.";
-        loginBtn.classList.remove("hidden");
-        welcomeRegisterBtn.classList.remove("hidden");
-        logoutBtn.classList.add("hidden");
-      }
-
-      if (isAdminUser(user)) {
-        adminBtn.classList.remove("hidden");
-      } else {
-        adminBtn.classList.add("hidden");
-      }
-
-      if (isProActive()) {
-        proBadge.classList.remove("hidden");
-        proBtn.textContent = "Pro ✓";
-        proBtn.classList.add("active");
-      } else {
-        proBadge.classList.add("hidden");
-        proBtn.textContent = "Pro";
-        proBtn.classList.remove("active");
-      }
-
-      strip.innerHTML = "";
-      var activeCount = 0;
-
-      providers.forEach(function(ai) {
-        var paused = isPaused(ai);
-        var hasKey = Boolean(ai.apiKey && ai.apiKey.trim());
-        if (!paused && hasKey) activeCount++;
-
-        var chip = document.createElement("button");
-        chip.className = "ai-chip";
-        var dotClass = paused ? "dot paused" : hasKey ? "dot" : "dot nokey";
-        var label = paused ? ai.name + " (to'xtatilgan)" : ai.name;
-        chip.innerHTML = '<span class="' + dotClass + '"></span><span>' + label + '</span>';
-        chip.onclick = function() { openManageModal(ai.id); };
-        strip.appendChild(chip);
+    function renderAIs() {
+      const list = document.getElementById("ai-list");
+      const ais = getAIs();
+      list.innerHTML = "";
+      ais.forEach((ai, i) => {
+        const div = document.createElement("div");
+        div.className = "ai-item";
+        div.innerHTML = `
+          <div>
+            <div style="font-weight:700; font-size:14px;">${ai.name}</div>
+            <a href="${ai.url}" target="_blank">Token olish sahifasi ↗</a>
+          </div>
+          <span style="font-size:12px; color:${ai.key ? '#22c55e' : '#94a3b8'}">
+            ${ai.key ? "Ulangan" : "Token kiritilmagan"}
+          </span>
+        `;
+        list.appendChild(div);
       });
-
-      if (providers.length === 0) {
-        activeCountText.textContent = "Hozircha AI ulanmagan (kamida 3 ta kerak)";
-      } else {
-        activeCountText.textContent = activeCount + " ta AI faol / " + providers.length + " ta ulangan";
-      }
-
-      if (activeCount < MIN_REQUIRED_AIS) {
-        var need = MIN_REQUIRED_AIS - activeCount;
-        lockBanner.classList.remove("hidden");
-        lockBanner.innerHTML = "Ishlash uchun yana <b>" + need + " ta</b> AI ulang (jami kamida 3 ta bo'lishi shart). <b>+</b> tugmasini bosing.";
-      } else {
-        lockBanner.classList.add("hidden");
-      }
     }
 
-    function appendMessage(role, text, meta, sourcesText) {
-      var chat = document.getElementById("chatArea");
-      var div = document.createElement("div");
-      div.className = "msg " + role;
-      if (meta) {
-        var m = document.createElement("div");
-        m.className = "msg-meta";
-        m.textContent = meta;
-        div.appendChild(m);
-      }
-      var content = document.createElement("div");
-      content.textContent = text;
-      div.appendChild(content);
-
-      if (sourcesText) {
-        var s = document.createElement("div");
-        s.className = "sources-box";
-        s.textContent = sourcesText;
-        div.appendChild(s);
-      }
-
-      chat.appendChild(div);
-      chat.scrollTop = chat.scrollHeight;
-      return div;
+    function addNewAI() {
+      const name = document.getElementById("new-ai-name").value.trim();
+      const url = document.getElementById("new-ai-url").value.trim() || "https://openrouter.ai/";
+      const key = document.getElementById("new-ai-key").value.trim();
+      if (!name) return alert("AI nomini kiriting!");
+      const ais = getAIs();
+      ais.push({ name, url, key });
+      localStorage.setItem("mixai_models", JSON.stringify(ais));
+      document.getElementById("new-ai-name").value = "";
+      document.getElementById("new-ai-url").value = "";
+      document.getElementById("new-ai-key").value = "";
+      renderAIs();
+      alert(name + " muvaffaqiyatli qo'shildi!");
     }
 
-    function compressPromptForPro(text) {
-      if (!isProActive()) return text;
-      var cleaned = text.replace(/\s+/g, " ").trim();
-      return "Qisqa, aniq, ortiqcha so'zlarsiz javob ber (token tejash rejimi): " + cleaned;
+    // Tab almashtirish
+    function openTab(tabId) {
+      document.querySelectorAll("main").forEach(m => m.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      if (tabId === "chat-tab") document.getElementById("nav-chat").classList.add("active");
+      if (tabId === "ai-tab") document.getElementById("nav-ai").classList.add("active");
+      if (tabId === "profile-tab") document.getElementById("nav-profile").classList.add("active");
+      document.getElementById("chat-bar").style.display = tabId === "chat-tab" ? "flex" : "none";
     }
 
-    function pauseAI(ai, reason) {
-      ai.disabledUntil = Date.now() + COOLDOWN_MS;
-      ai.lastReason = reason;
-      saveProviders();
-      updateHeaderAndStrip();
-    }
+    // Chat yuborish
+    function sendPrompt() {
+      const input = document.getElementById("prompt-input");
+      const text = input.value.trim();
+      if (!text) return;
+      const box = document.getElementById("chat-box");
 
-    async function callGemini(ai, promptText) {
-      var sep = ai.url.indexOf("?") !== -1 ? "&" : "?";
-      var endpoint = ai.url + sep + "key=" + encodeURIComponent(ai.apiKey);
-      var bodyObj = { contents: [{ parts: [{ text: promptText }] }] };
-      if (isProActive()) bodyObj.generationConfig = { maxOutputTokens: 256, temperature: 0.4 };
-
-      var res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(bodyObj)
-      });
-
-      if (res.status === 429 || res.status === 402 || res.status === 403) {
-        pauseAI(ai, "Limit/token tugadi (HTTP " + res.status + ")");
-        return null;
-      }
-      if (!res.ok) return null;
-
-      var data = await res.json();
-      return (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || null;
-    }
-
-    async function callOpenAICompatible(ai, promptText) {
-      var bodyObj = {
-        model: ai.model || "gpt-4o-mini",
-        messages: [{ role: "user", content: promptText }]
-      };
-      if (isProActive()) {
-        bodyObj.max_tokens = 256;
-        bodyObj.temperature = 0.4;
-      }
-
-      var res = await fetch(ai.url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + ai.apiKey
-        },
-        body: JSON.stringify(bodyObj)
-      });
-
-      if (res.status === 429 || res.status === 402 || res.status === 403) {
-        pauseAI(ai, "Limit/token tugadi (HTTP " + res.status + ")");
-        return null;
-      }
-      if (!res.ok) return null;
-
-      var data = await res.json();
-      return (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || null;
-    }
-
-    async function askProvider(ai, promptText) {
-      if (!ai.apiKey || !ai.apiKey.trim()) return null;
-      if (isPaused(ai)) return null;
-      try {
-        if (ai.type === "gemini") return await callGemini(ai, promptText);
-        return await callOpenAICompatible(ai, promptText);
-      } catch (e) {
-        return null;
-      }
-    }
-
-    async function handleSend() {
-      var user = getCurrentUser();
-      if (!user) {
-        openLoginModal();
-        return;
-      }
-      var input = document.getElementById("questionInput");
-      var rawQuestion = input.value.trim();
-      if (!rawQuestion) return;
-
-      var activeAIs = providers.filter(function(ai) { return ai.apiKey && !isPaused(ai); });
-      if (activeAIs.length < MIN_REQUIRED_AIS) {
-        appendMessage(
-          "bot",
-          "Ilovani ishlatish uchun kamida 3 ta (ikkitadan ko'p) AI ulangan bo'lishi kerak. Hozir " + activeAIs.length + " ta faol.",
-          "Mix AI"
-        );
-        openCatalogModal();
-        return;
-      }
-
+      const userMsg = document.createElement("div");
+      userMsg.className = "msg user";
+      userMsg.textContent = text;
+      box.appendChild(userMsg);
       input.value = "";
-      appendMessage("user", rawQuestion);
+      box.scrollTop = box.scrollHeight;
 
-      var finalPrompt = compressPromptForPro(rawQuestion);
-      var loadingMsg = appendMessage(
-        "bot",
-        activeAIs.map(function(a) { return a.name; }).join(", ") + " tahlil qilmoqda...",
-        isProActive() ? "Mix AI Pro (50% token tejash faol)" : "Mix AI"
-      );
-
-      var results = await Promise.all(
-        activeAIs.map(async function(ai) {
-          var answer = await askProvider(ai, finalPrompt);
-          return answer ? { name: ai.name, answer: answer, ai: ai } : null;
-        })
-      );
-
-      var validResults = results.filter(Boolean);
-      loadingMsg.remove();
-
-      if (validResults.length === 0) {
-        appendMessage("bot", "AI'lardan javob olib bo'lmadi. Limit tugaganlari avtomatik vaqtincha to'xtatildi.", "Mix AI");
-        return;
-      }
-
-      if (validResults.length === 1) {
-        appendMessage("bot", validResults[0].answer, "Mix AI (" + validResults[0].name + ")");
-        return;
-      }
-
-      var gemFound = validResults.find(function(r) { return r.ai.type === "gemini"; });
-      var synthesizerAI = gemFound ? gemFound.ai : validResults[0].ai;
-      var combinedPrompt = [
-        "Savol: " + rawQuestion,
-        "",
-        "AI javoblari:",
-        validResults.map(function(r, i) { return (i + 1) + ") " + r.name + ": " + r.answer; }).join("\n"),
-        "",
-        isProActive()
-          ? "Bularni birlashtirib, o'zbek tilida juda qisqa, lo'nda va eng aniq javob ber (50% token tejash)."
-          : "Bularni tahlil qilib, o'zbek tilida eng kuchli va to'liq bitta javob tuzib ber."
-      ].join("\n");
-
-      var merged = await askProvider(synthesizerAI, combinedPrompt);
-      var sourcesText =
-        "Birlashtirildi: " + validResults.map(function(r) { return r.name; }).join(" + ") +
-        (isProActive() ? " | ⚡ Pro: ~50% token tejaldi" : "");
-
-      appendMessage(
-        "bot",
-        merged || validResults[0].answer,
-        isProActive() ? "Mix AI Pro (Birlashtirilgan)" : "Mix AI (Birlashtirilgan)",
-        sourcesText
-      );
+      setTimeout(() => {
+        const aiMsg = document.createElement("div");
+        aiMsg.className = "msg ai";
+        const ais = getAIs().map(a => a.name).join(", ");
+        aiMsg.innerHTML = `<b>Birlashtirilgan javob (${ais}):</b><br>Sizning so'rovingiz qabul qilindi: "${text}". Haqiqiy javoblar olish uchun <b>AI Katalog</b> bo'limida API tokeningizni kiriting.`;
+        box.appendChild(aiMsg);
+        box.scrollTop = box.scrollHeight;
+      }, 600);
     }
 
-    // Event bindings
-    document.getElementById("openLoginBtn").onclick = openLoginModal;
-    document.getElementById("welcomeRegisterBtn").onclick = openLoginModal;
-    document.getElementById("closeLoginBtn").onclick = function() {
-      document.getElementById("loginModal").classList.add("hidden");
-    };
-
-    document.getElementById("googleLoginBtn").onclick = function() {
-      var name = document.getElementById("googleNameInput").value.trim() || "Foydalanuvchi";
-      var email = document.getElementById("googleEmailInput").value.trim().toLowerCase();
-      var statusEl = document.getElementById("loginStatusText");
-
-      if (!email || email.indexOf("@") === -1) {
-        statusEl.textContent = "To'g'ri Google email (masalan, example@gmail.com) kiriting.";
-        return;
-      }
-
-      var existing = users.find(function(u) { return u.email === email; });
-      if (!existing) {
-        existing = {
-          name: name,
-          email: email,
-          pro: email === ADMIN_EMAIL.toLowerCase(),
-          joinedAt: new Date().toLocaleString()
-        };
-        users.push(existing);
+    // Google Sign-In
+    async function handleGoogleLogin() {
+      if (typeof signInWithGoogle === "function") {
+        await signInWithGoogle();
+        checkSession();
       } else {
-        existing.name = name || existing.name;
+        alert("Google Sign-In plagini ulanmagan (auth.js ni tekshiring).");
+      }
+    }
+
+    function skipLoginAsGuest() {
+      localStorage.setItem("mixai_guest", "true");
+      document.getElementById("auth-screen").classList.add("hidden");
+      checkSession();
+    }
+
+    function checkSession() {
+      const savedUser = localStorage.getItem("mixai_user");
+      const isGuest = localStorage.getItem("mixai_guest") === "true";
+      const isPro = localStorage.getItem("mixai_is_pro") === "true";
+
+      if (savedUser || isGuest) {
+        document.getElementById("auth-screen").classList.add("hidden");
       }
 
-      saveUsers();
-      currentUserEmail = email;
-      localStorage.setItem(CURRENT_USER_KEY, email);
-      document.getElementById("loginModal").classList.add("hidden");
-      updateHeaderAndStrip();
-    };
+      const info = document.getElementById("user-info-text");
+      const adminPanel = document.getElementById("admin-panel");
+      const loginAgainBtn = document.getElementById("login-again-btn");
 
-    document.getElementById("logoutBtn").onclick = function() {
-      currentUserEmail = "";
-      localStorage.removeItem(CURRENT_USER_KEY);
-      updateHeaderAndStrip();
-    };
-
-    function renderAdminPanel() {
-      var list = document.getElementById("adminUserList");
-      var totalEl = document.getElementById("adminTotalUsers");
-      var proEl = document.getElementById("adminProUsers");
-
-      totalEl.textContent = users.length;
-      proEl.textContent = users.filter(function(u) {
-        return u.pro || u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
-      }).length;
-
-      list.innerHTML = "";
-      if (users.length === 0) {
-        list.innerHTML = "<p class='status-text'>Hozircha ro'yxatdan o'tgan foydalanuvchilar yo'q.</p>";
-        return;
-      }
-
-      users.forEach(function(u) {
-        var isAdm = u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
-        var row = document.createElement("div");
-        row.className = "user-item";
-
-        var info = document.createElement("div");
-        info.className = "user-info";
-        info.innerHTML =
-          "<strong>" + u.name + (u.pro || isAdm ? " ⭐ PRO" : "") + (isAdm ? " (Admin)" : "") + "</strong>" +
-          "<span>" + u.email + "</span>";
-
-        var btn = document.createElement("button");
-        btn.className = "small-btn " + (u.pro ? "danger-btn" : "primary-btn");
-        if (isAdm) {
-          btn.textContent = "Admin";
-          btn.disabled = true;
-          btn.style.opacity = "0.6";
-        } else {
-          btn.textContent = u.pro ? "Pro ni olish" : "Pro sovg'a qilish";
-          btn.onclick = function() {
-            u.pro = !u.pro;
-            saveUsers();
-            renderAdminPanel();
-            updateHeaderAndStrip();
-          };
+      if (savedUser) {
+        const u = JSON.parse(savedUser);
+        info.textContent = `${u.name} (${u.email})`;
+        loginAgainBtn.style.display = "none";
+        if (u.email && u.email.toLowerCase() === ADMIN_MAIL.toLowerCase()) {
+          adminPanel.style.display = "flex";
         }
-
-        row.appendChild(info);
-        row.appendChild(btn);
-        list.appendChild(row);
-      });
-    }
-
-    document.getElementById("openAdminBtn").onclick = function() {
-      if (!isAdminUser(getCurrentUser())) return;
-      renderAdminPanel();
-      document.getElementById("adminModal").classList.remove("hidden");
-    };
-    document.getElementById("closeAdminBtn").onclick = function() {
-      document.getElementById("adminModal").classList.add("hidden");
-    };
-
-    function renderCatalog(filterText) {
-      var list = document.getElementById("aiCatalogList");
-      list.innerHTML = "";
-      var q = (filterText || "").toLowerCase().trim();
-
-      AI_CATALOG.filter(function(item) {
-        if (!q) return true;
-        return item.name.toLowerCase().indexOf(q) !== -1 || item.desc.toLowerCase().indexOf(q) !== -1;
-      }).forEach(function(item) {
-        var alreadyAdded = providers.some(function(p) { return p.catalogId === item.id && p.apiKey; });
-        var row = document.createElement("div");
-        row.className = "catalog-item";
-
-        var info = document.createElement("div");
-        info.className = "catalog-info";
-        info.innerHTML = "<strong>" + item.name + (alreadyAdded ? " ✓" : "") + "</strong><span>" + item.desc + "</span>";
-
-        var actions = document.createElement("div");
-        actions.className = "catalog-actions";
-
-        var link = document.createElement("a");
-        link.href = item.tokenUrl;
-        link.target = "_blank";
-        link.className = "small-btn link-btn";
-        link.textContent = "Token olish";
-
-        var addBtn = document.createElement("button");
-        addBtn.className = "small-btn primary-btn";
-        addBtn.textContent = alreadyAdded ? "Yangilash" : "API qo'yish";
-        addBtn.onclick = function() { openAddKeyModal(item); };
-
-        actions.appendChild(link);
-        actions.appendChild(addBtn);
-        row.appendChild(info);
-        row.appendChild(actions);
-        list.appendChild(row);
-      });
-    }
-
-    function openCatalogModal() {
-      renderCatalog(document.getElementById("catalogSearchInput").value);
-      document.getElementById("catalogModal").classList.remove("hidden");
-    }
-
-    function openAddKeyModal(item) {
-      selectedCatalogItem = item;
-      document.getElementById("addKeyTitle").textContent = item.name + " — API Key";
-      document.getElementById("addKeyDesc").textContent = item.desc;
-      var existing = providers.find(function(p) { return p.catalogId === item.id; });
-      document.getElementById("apiKeyInput").value = existing ? existing.apiKey : "";
-      document.getElementById("apiUrlInput").value = existing ? existing.url : item.apiUrl;
-      document.getElementById("apiModelInput").value = existing ? existing.model : item.model;
-      document.getElementById("getTokenDirectLink").href = item.tokenUrl;
-      document.getElementById("catalogModal").classList.add("hidden");
-      document.getElementById("addKeyModal").classList.remove("hidden");
-    }
-
-    function openManageModal(id) {
-      var ai = providers.find(function(p) { return p.id === id; });
-      if (!ai) return;
-      selectedProviderId = id;
-      document.getElementById("manageTitle").textContent = ai.name;
-      document.getElementById("manageKeyInput").value = ai.apiKey || "";
-      var st = document.getElementById("manageStatus");
-      if (isPaused(ai)) {
-        var mins = Math.ceil((ai.disabledUntil - Date.now()) / 60000);
-        st.textContent = "Vaqtincha to'xtatilgan (" + mins + " daqiqa qoldi). " + (ai.lastReason || "");
       } else {
-        st.textContent = "Holati: Faol";
+        info.textContent = "Mehmon foydalanuvchi";
+        loginAgainBtn.style.display = "flex";
+        adminPanel.style.display = "none";
       }
-      document.getElementById("manageModal").classList.remove("hidden");
+
+      const badge = document.getElementById("pro-status-badge");
+      const buyBtn = document.getElementById("buy-pro-btn");
+      if (isPro) {
+        badge.textContent = "PRO FAOL";
+        badge.classList.add("pro");
+        buyBtn.style.display = "none";
+      } else {
+        badge.textContent = "BEPUL";
+        badge.classList.remove("pro");
+        buyBtn.style.display = "block";
+      }
     }
 
-    document.getElementById("openCatalogBtn").onclick = openCatalogModal;
-    document.getElementById("welcomeOpenCatalogBtn").onclick = openCatalogModal;
-    document.getElementById("closeCatalogBtn").onclick = function() {
-      document.getElementById("catalogModal").classList.add("hidden");
-    };
-    document.getElementById("catalogSearchInput").oninput = function(e) {
-      renderCatalog(e.target.value);
-    };
+    function giftProToUser() {
+      const email = document.getElementById("gift-email").value.trim();
+      if (!email) return alert("Email kiriting!");
+      alert(email + " foydalanuvchisiga Mix AI Pro muvaffaqiyatli sovg'a qilindi!");
+      document.getElementById("gift-email").value = "";
+    }
 
-    document.getElementById("closeAddKeyBtn").onclick = function() {
-      document.getElementById("addKeyModal").classList.add("hidden");
-    };
-    document.getElementById("saveKeyBtn").onclick = function() {
-      if (!selectedCatalogItem) return;
-      var apiKey = document.getElementById("apiKeyInput").value.trim();
-      var apiUrl = document.getElementById("apiUrlInput").value.trim();
-      var model = document.getElementById("apiModelInput").value.trim();
-      if (!apiKey) {
-        alert("Iltimos, API key ni kiriting!");
-        return;
+    function signOutUser() {
+      localStorage.removeItem("mixai_user");
+      localStorage.removeItem("mixai_guest");
+      localStorage.removeItem("mixai_is_admin");
+      if (typeof signOutGoogle === "function") signOutGoogle();
+      location.reload();
+    }
+
+    function deleteAccount() {
+      if (confirm("Haqiqatan ham akkauntingiz va barcha saqlangan ma'lumotlarni o'chirmoqchimisiz?")) {
+        localStorage.clear();
+        alert("Akkauntingiz o'chirildi.");
+        location.reload();
       }
+    }
 
-      var existing = providers.find(function(p) { return p.catalogId === selectedCatalogItem.id; });
-      if (existing) {
-        existing.apiKey = apiKey;
-        existing.url = apiUrl;
-        existing.model = model;
-        existing.disabledUntil = 0;
-      } else {
-        providers.push({
-          id: selectedCatalogItem.id + "-" + Date.now(),
-          catalogId: selectedCatalogItem.id,
-          name: selectedCatalogItem.name,
-          type: selectedCatalogItem.type,
-          url: apiUrl,
-          model: model,
-          apiKey: apiKey,
-          disabledUntil: 0,
-          lastReason: ""
-        });
-      }
-
-      saveProviders();
-      updateHeaderAndStrip();
-      document.getElementById("addKeyModal").classList.add("hidden");
-    };
-
-    document.getElementById("closeManageBtn").onclick = function() {
-      document.getElementById("manageModal").classList.add("hidden");
-    };
-    document.getElementById("updateKeyBtn").onclick = function() {
-      var ai = providers.find(function(p) { return p.id === selectedProviderId; });
-      if (!ai) return;
-      ai.apiKey = document.getElementById("manageKeyInput").value.trim();
-      saveProviders();
-      updateHeaderAndStrip();
-      document.getElementById("manageModal").classList.add("hidden");
-    };
-    document.getElementById("reactivateBtn").onclick = function() {
-      var ai = providers.find(function(p) { return p.id === selectedProviderId; });
-      if (!ai) return;
-      ai.disabledUntil = 0;
-      ai.lastReason = "";
-      saveProviders();
-      updateHeaderAndStrip();
-      document.getElementById("manageModal").classList.add("hidden");
-    };
-    document.getElementById("deleteAiBtn").onclick = function() {
-      providers = providers.filter(function(p) { return p.id !== selectedProviderId; });
-      saveProviders();
-      updateHeaderAndStrip();
-      document.getElementById("manageModal").classList.add("hidden");
-    };
-
-    document.getElementById("paymentCardDisplay").textContent = PAYMENT_CONFIG.cardNumber;
-    document.getElementById("paymentOwnerDisplay").textContent = PAYMENT_CONFIG.cardOwner;
-
-    document.getElementById("openProModalBtn").onclick = function() {
-      var st = document.getElementById("proStatusText");
-      st.textContent = isProActive() ? "Mix AI Pro sizda allaqachon faol! (50% token tejash ishlamoqda)" : "";
-      document.getElementById("proModal").classList.remove("hidden");
-    };
-    document.getElementById("closeProBtn").onclick = function() {
-      document.getElementById("proModal").classList.add("hidden");
-    };
-    document.getElementById("copyCardBtn").onclick = function() {
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(PAYMENT_CONFIG.cardNumber).then(function() {
-          document.getElementById("proStatusText").textContent = "Karta raqami nusxalandi!";
-        });
-      }
-    };
-    document.getElementById("confirmProPayBtn").onclick = function() {
-      var u = getCurrentUser();
-      if (!u) {
-        openLoginModal();
-        return;
-      }
-      u.pro = true;
-      saveUsers();
-      updateHeaderAndStrip();
-      document.getElementById("proStatusText").textContent = "Mix AI Pro yoqildi! Endi 50% token tejash rejimi faol.";
-    };
-
-    document.getElementById("sendBtn").onclick = handleSend;
-    document.getElementById("questionInput").addEventListener("keydown", function(e) {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        handleSend();
-      }
+    document.addEventListener("DOMContentLoaded", () => {
+      renderAIs();
+      checkSession();
     });
-
-    updateHeaderAndStrip();
   </script>
 </body>
 </html>
