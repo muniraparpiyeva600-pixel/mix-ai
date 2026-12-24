@@ -1,19 +1,17 @@
-# Mix AI (Full Project v2)
+# Mix AI (Full Project v3)
 
-Ushbu ZIP ichida (ortiqcha `p`siz):
-- `package.json` — toʻgʻri JSON formatda (Capacitor + RevenueCat)
-- `capacitor.config.json` — Android sozlamalari
-- `.github/workflows/build.yml` — GitHub Actions orqali APK yigʻuvchi fayl
-- `www/index.html` — Mix AI asosiy ilovasi (+ chek yuklash, vaqt va karta 4 raqami bilan)
-- `www/auth.js` — `@rpauthorization_bot` orqali roʻyxatdan oʻtish
-- `www/billing.js` — `myname4455.pythonanywhere.com/verify-receipt` ga chek yuborish + 2 daqiqa kutish taymeri + RevenueCat
-- `flask_app.py` — PythonAnywhere uchun Flask + Webhook + Gemini API chek tekshiruvchi server
+Bu yangilangan ZIP faylda:
+- `www/auth.js` — toʻgʻridan-toʻgʻri `https://myname4455.pythonanywhere.com/check-auth` orqali tasdiqlash (`getUpdates` xatosi bartaraf etilgan).
+- `www/billing.js` — chek yuklash (+), vaqt, karta 4 raqami, 2 daqiqa kutish taymeri va RevenueCat.
+- `www/index.html` — toʻliq Mix AI interfeysi.
+- `flask_app.py` — PythonAnywhere uchun Flask + Webhook + `/check-auth` + `/verify-receipt`.
+- `package.json`, `capacitor.config.json`, `.github/workflows/build.yml`.
 
 ## Termux’da ochish va GitHub’ga yuborish:
 ```bash
-unzip -o ~/storage/downloads/mix-ai-full-v2.zip -d ~/mix-ai
+unzip -o ~/storage/downloads/mix-ai-full-v3.zip -d ~/mix-ai
 cd ~/mix-ai
 git add .
-git commit -m "Mix AI v2: receipt upload + PythonAnywhere Gemini verification"
+git commit -m "Mix AI v3: fixed /check-auth Telegram login + receipt check"
 git push
 ```

@@ -1,4 +1,3 @@
-import base64
 import json
 import requests
 from flask import Flask, request, jsonify
@@ -11,6 +10,8 @@ GEMINI_API_KEY = "BU_YERGA_GEMINI_API_KEY_QOYING"
 bot = telebot.TeleBot(BOT_TOKEN, threaded=False)
 app = Flask(__name__)
 
+verified_users = {}
+
 @app.after_request
 def add_cors(response):
     response.headers["Access-Control-Allow-Origin"] = "*"
@@ -22,11 +23,16 @@ def add_cors(response):
 def handle_start(message):
     user = message.from_user
     name = f"{user.first_name or ''} {user.last_name or ''}".strip()
-    username = f"@{user.username}" if user.username else "mavjud emas"
+    username = f"@{user.username}" if user.username else "username yo'q"
     args = message.text.split()
 
     if len(args) > 1 and args[1].startswith("MIX"):
         auth_code = args[1]
+        verified_users[auth_code] = {
+            "id": str(user.id),
+            "name": name,
+            "username": username
+        }
         text = (
             f"✅ <b>Tasdiqlandi!</b>\n\n"
             f"👤 Ism: {name}\n"
@@ -42,6 +48,25 @@ def handle_start(message):
         )
 
     bot.send_message(message.chat.id, text, parse_mode="HTML")
+
+@bot.message_handler(commands=['id'])
+def handle_id(message):
+    bot.reply_to(
+        message,
+        f"Sizning Telegram ID: <code>{message.from_user.id}</code>",
+        parse_mode="HTML"
+    )
+
+@app.route("/check-auth", methods=["GET", "OPTIONS"])
+def check_auth():
+    if request.method == "OPTIONS":
+        return "", 200
+
+    code = request.args.get("code", "").strip()
+    user = verified_users.pop(code, None)
+    if user:
+        return jsonify({"ok": True, "user": user})
+    return jsonify({"ok": False, "error": "Kod topilmadi"})
 
 @app.route("/verify-receipt", methods=["POST", "OPTIONS"])
 def verify_receipt():

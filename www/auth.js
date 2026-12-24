@@ -1,6 +1,6 @@
 const ADMIN_TELEGRAM_ID = "7433342765";
 const BOT_USERNAME = "rpauthorization_bot";
-const BOT_TOKEN = "9087625587:AAF1nN6eQCTitsKJDsfSwz8iFFFI8iIFSW4";
+const SERVER_URL = "https://myname4455.pythonanywhere.com";
 
 function generateAuthCode() {
   return "MIX" + Math.floor(100000 + Math.random() * 900000);
@@ -10,8 +10,7 @@ function startTelegramLogin() {
   const code = generateAuthCode();
   localStorage.setItem("mixai_pending_code", code);
 
-  const botUrl = `https://t.me/${BOT_USERNAME}?start=${code}`;
-  window.open(botUrl, "_blank");
+  window.open(`https://t.me/${BOT_USERNAME}?start=${code}`, "_blank");
 
   const statusEl = document.getElementById("tg-auth-status");
   if (statusEl) {
@@ -31,30 +30,18 @@ async function verifyTelegramLogin() {
   if (!code) return alert("Avval Telegram orqali kirish tugmasini bosing!");
 
   try {
-    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates`);
+    const res = await fetch(`${SERVER_URL}/check-auth?code=${encodeURIComponent(code)}`);
     const data = await res.json();
-    if (!data.ok) return alert("Bot bilan bog'lanishda xato.");
 
-    const match = data.result
-      .slice()
-      .reverse()
-      .find(u => u.message && u.message.text && u.message.text.includes(code));
-
-    if (!match) {
+    if (!data.ok || !data.user) {
       return alert("Tasdiqlash topilmadi! Botda START tugmasini bosganingizga ishonch hosil qiling.");
     }
 
-    const from = match.message.from;
-    const user = {
-      id: String(from.id),
-      name: [from.first_name, from.last_name].filter(Boolean).join(" "),
-      username: from.username ? "@" + from.username : "username yo'q"
-    };
-
+    const user = data.user;
     localStorage.setItem("mixai_user", JSON.stringify(user));
     localStorage.removeItem("mixai_pending_code");
 
-    const isAdmin = user.id === ADMIN_TELEGRAM_ID;
+    const isAdmin = String(user.id) === ADMIN_TELEGRAM_ID;
     localStorage.setItem("mixai_is_admin", isAdmin ? "true" : "false");
 
     if (typeof initBilling === "function") {
@@ -64,7 +51,7 @@ async function verifyTelegramLogin() {
     alert(`Xush kelibsiz, ${user.name}!`);
     location.reload();
   } catch (err) {
-    alert("Internet yoki bot xatosi: " + (err.message || err));
+    alert("Server bilan bog'lanishda xato: " + (err.message || err));
   }
 }
 
