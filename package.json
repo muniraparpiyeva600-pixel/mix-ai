@@ -1,0 +1,17 @@
+{
+  "name": "mix-ai",
+  "version": "1.0.0",
+  "description": "Mix AI — Multi-AI Aggregator Android App",
+  "private": true,
+  "scripts": {
+    "build": "echo 'Static files in www/'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.0.0"
+  }
+}

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mix AI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <img src="icon.png" alt="Mix AI" class="brand-icon" onerror="this.style.display='none'" />
+      <div>
+        <h1>Mix AI</h1>
+        <span class="subtitle" id="activeCountText">2 ta AI faol</span>
+      </div>
+    </div>
+    <button id="openAddModalBtn" class="icon-btn plus-btn" title="Yangi AI qo'shish">+</button>
+  </header>
+
+  <section class="ai-strip" id="aiStrip"></section>
+
+  <main class="chat-area" id="chatArea">
+    <div class="welcome-card">
+      <h2>Mix AI ga xush kelibsiz</h2>
+      <p>Savol yozing — barcha faol AI'lar javob beradi va Mix AI ularni bitta kuchli javobga birlashtiradi.</p>
+      <p class="hint">Biror AI ning tokeni/limiti tugasa, xatolik chiqmasligi uchun u avtomatik vaqtincha to'xtatiladi.</p>
+    </div>
+  </main>
+
+  <footer class="input-bar">
+    <textarea id="questionInput" rows="1" placeholder="Savolingizni yozing..."></textarea>
+    <button id="sendBtn" class="send-btn">Yuborish</button>
+  </footer>
+
+  <!-- Yangi AI qo'shish modali -->
+  <div class="modal-backdrop hidden" id="addModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Yangi AI qo'shish</h3>
+        <button id="closeAddModalBtn" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label for="aiNameInput">Sun'iy intellekt nomi</label>
+        <div class="search-row">
+          <input type="text" id="aiNameInput" placeholder="Masalan: Gemini, DeepSeek, Groq, free.ai" />
+          <button id="checkAiBtn" class="secondary-btn">Qidirish</button>
+        </div>
+        <div id="checkStatus" class="status-text"></div>
+
+        <div id="aiConfigFields" class="hidden">
+          <label for="aiUrlInput">API URL (Endpoint)</label>
+          <input type="url" id="aiUrlInput" placeholder="https://api.example.com/v1/chat/completions" />
+
+          <label for="aiModelInput">Model nomi (ixtiyoriy)</label>
+          <input type="text" id="aiModelInput" placeholder="Masalan: gpt-4o-mini" />
+
+          <label for="aiKeyInput">API Key</label>
+          <input type="password" id="aiKeyInput" placeholder="API kalitingizni kiriting" />
+
+          <div class="modal-actions">
+            <button id="saveAiBtn" class="primary-btn">Saqlash (doimo saqlash)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sozlamalar / AI holatini ko'rish modali -->
+  <div class="modal-backdrop hidden" id="manageModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="manageTitle">AI Sozlamalari</h3>
+        <button id="closeManageModalBtn" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="manageStatus" class="status-text"></p>
+        <label for="manageKeyInput">API Key</label>
+        <input type="password" id="manageKeyInput" placeholder="Yangi API kalit kiriting" />
+        <label for="manageUrlInput">API URL</label>
+        <input type="url" id="manageUrlInput" />
+        <div class="modal-actions">
+          <button id="reactivateAiBtn" class="secondary-btn">Qayta yoqish</button>
+          <button id="updateAiBtn" class="primary-btn">Saqlash</button>
+          <button id="deleteAiBtn" class="danger-btn">O'chirish</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
