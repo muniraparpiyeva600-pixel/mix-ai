@@ -7,87 +7,55 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-
-    /* Header */
-    header {
-      background: #1e293b;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #334155;
-    }
+    header { background: #1e293b; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
     .brand { font-size: 20px; font-weight: 800; background: linear-gradient(90deg, #22d3ee, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .badge { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 12px; background: #334155; color: #e2e8f0; }
     .badge.pro { background: linear-gradient(90deg, #f59e0b, #ef4444); color: #fff; }
     .header-actions { display: flex; gap: 8px; align-items: center; }
-
-    /* Buttons */
-    button { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600; cursor: pointer; font-size: 14px; transition: opacity 0.2s; }
+    button { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600; cursor: pointer; font-size: 14px; }
     button:active { opacity: 0.75; }
     .btn-primary { background: linear-gradient(90deg, #06b6d4, #3b82f6); color: #fff; }
     .btn-pro { background: linear-gradient(90deg, #f59e0b, #ec4899); color: #fff; width: 100%; }
-    .btn-google { background: #fff; color: #111827; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; font-size: 15px; }
-    .btn-danger { background: #ef4444; color: #fff; }
-    .btn-secondary { background: #334155; color: #f8fafc; }
+    .btn-tg { background: #229ED9; color: #fff; width: 100%; padding: 12px; font-size: 15px; }
+    .btn-danger { background: #ef4444; color: #fff; width: 100%; }
+    .btn-secondary { background: #334155; color: #f8fafc; width: 100%; }
     .btn-icon { background: #334155; color: #fff; padding: 6px 10px; font-size: 16px; border-radius: 8px; }
-
-    /* Main Content / Tabs */
     main { flex: 1; overflow-y: auto; padding: 14px; display: none; flex-direction: column; gap: 12px; }
     main.active { display: flex; }
-
-    /* Chat UI */
     #chat-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 10px; }
-    .msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; line-height: 1.4; font-size: 14px; }
+    .msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; line-height: 1.4; font-size: 14px; word-break: break-word; }
     .msg.user { align-self: flex-end; background: #2563eb; color: #fff; border-bottom-right-radius: 4px; }
     .msg.ai { align-self: flex-start; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; border-bottom-left-radius: 4px; }
     .chat-input-bar { display: flex; gap: 8px; background: #1e293b; padding: 10px; border-top: 1px solid #334155; }
     .chat-input-bar input { flex: 1; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 10px 12px; border-radius: 10px; outline: none; font-size: 14px; }
-
-    /* Cards */
     .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
     .card h3 { font-size: 16px; color: #f8fafc; }
     .card p { font-size: 13px; color: #94a3b8; line-height: 1.4; }
     .ai-item { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; }
     .ai-item a { color: #38bdf8; font-size: 12px; text-decoration: none; }
-
-    /* Bottom Navigation */
     nav { display: flex; background: #1e293b; border-top: 1px solid #334155; }
     nav button { flex: 1; background: transparent; color: #94a3b8; border-radius: 0; padding: 12px 6px; font-size: 12px; }
     nav button.active { color: #38bdf8; border-top: 2px solid #38bdf8; }
-
-    /* Auth Overlay */
-    #auth-screen {
-      position: fixed; inset: 0; background: #0f172a; z-index: 100;
-      display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; gap: 18px; text-align: center;
-    }
+    #auth-screen { position: fixed; inset: 0; background: #0f172a; z-index: 100; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; gap: 18px; text-align: center; }
     #auth-screen.hidden { display: none; }
     .auth-logo { font-size: 36px; font-weight: 900; background: linear-gradient(90deg, #22d3ee, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-
-    input[type="text"], input[type="email"], input[type="password"] {
-      width: 100%; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 14px;
-    }
+    input[type="text"], input[type="password"] { width: 100%; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
   </style>
 </head>
 <body>
 
-  <!-- Kirish / Ro'yxatdan o'tish ekrani -->
   <div id="auth-screen">
     <div class="auth-logo">MIX AI</div>
     <p style="color:#94a3b8; max-width:300px; font-size:14px;">
       Bir nechta sun'iy intellektni birlashtirib, eng kuchli javobni oling.
     </p>
     <div style="width:100%; max-width:320px; display:flex; flex-direction:column; gap:10px;">
-      <button class="btn-google" onclick="handleGoogleLogin()">
-        <span>🔵</span> Continue with Google
-      </button>
-      <button class="btn-secondary" onclick="skipLoginAsGuest()">
-        Mehmon sifatida davom etish
-      </button>
+      <button class="btn-tg" onclick="startTelegramLogin()">✈️ Telegram orqali kirish</button>
+      <div id="tg-auth-status"></div>
+      <button class="btn-secondary" onclick="skipLoginAsGuest()">Mehmon sifatida davom etish</button>
     </div>
   </div>
 
-  <!-- Header -->
   <header>
     <div class="brand">Mix AI</div>
     <div class="header-actions">
@@ -96,64 +64,61 @@
     </div>
   </header>
 
-  <!-- 1-oyna: Multi-AI Chat -->
   <main id="chat-tab" class="active">
     <div id="chat-box">
-      <div class="msg ai">
-        Salom! Men <b>Mix AI</b>. Savolingizni yozing — men barcha faol AI modellaridan javob olib, eng kuchlisini birlashtirib beraman.
-      </div>
+      <div class="msg ai">Salom! Men <b>Mix AI</b>. Savolingizni yozing — faol AI modellaridan javob olib beraman.</div>
     </div>
   </main>
 
-  <!-- 2-oyna: AI Katalogi va Tokenlar -->
   <main id="ai-tab">
     <div class="card">
       <h3>Faol AI modellar</h3>
-      <p>Bu yerdan yangi AI qo'shishingiz va API token olish sahifasiga o'tishingiz mumkin.</p>
+      <p>Yangi AI qo'shing va API token olish sahifasiga o'ting.</p>
       <div id="ai-list" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
-
     <div class="card">
       <h3>+ Yangi AI qo'shish</h3>
       <input type="text" id="new-ai-name" placeholder="AI nomi (masalan: DeepSeek)" />
-      <input type="text" id="new-ai-url" placeholder="API yoki sayt manzili (https://...)" />
+      <input type="text" id="new-ai-url" placeholder="Token olish sahifasi (https://...)" />
       <input type="password" id="new-ai-key" placeholder="API Key (token)" />
       <button class="btn-primary" onclick="addNewAI()">Qo'shish</button>
     </div>
   </main>
 
-  <!-- 3-oyna: Mix AI Pro va Profil -->
   <main id="profile-tab">
-    <!-- Foydalanuvchi profili -->
     <div class="card">
       <h3>Profil</h3>
       <p id="user-info-text">Mehmon foydalanuvchi</p>
-      <button id="login-again-btn" class="btn-google" onclick="handleGoogleLogin()" style="display:none;">
-        🔵 Continue with Google
-      </button>
+      <button id="login-again-btn" class="btn-tg" onclick="startTelegramLogin()" style="display:none;">✈️ Telegram orqali kirish</button>
     </div>
 
-    <!-- Pro obuna (Google Play Billing / RevenueCat) -->
     <div class="card">
-      <h3>Mix AI Pro 🚀</h3>
-      <p>50% token tejash, barcha AI modellarga cheksiz so'rov va ustuvor tezlik. To'lov xuddi PUBG UC kabi rasmiy <b>Google Play</b> orqali avtomatik amalga oshiriladi.</p>
-      <button id="buy-pro-btn" class="btn-pro" onclick="buyMixAIPro()">
-        Mix AI Pro sotib olish (50 000 so'm)
-      </button>
-      <button class="btn-secondary" onclick="restorePurchases()">
-        Xaridni tiklash (Restore Purchases)
-      </button>
+      <h3>💳 Chek orqali Pro faollashtirish (50 000 so'm)</h3>
+      <p>Chekni yuklash uchun <b>+</b> tugmasini bosing, vaqt va karta oxirgi 4 raqamini kiriting.</p>
+      <label for="receipt-file" class="btn-secondary" style="text-align:center; cursor:pointer; display:block; padding:10px 14px; border-radius:10px;">
+        ➕ Chek rasmini tanlash
+      </label>
+      <input type="file" id="receipt-file" accept="image/*" style="display:none;" onchange="previewReceiptName(this)" />
+      <p id="receipt-file-name" style="font-size:12px; color:#38bdf8;"></p>
+      <input type="text" id="receipt-time" placeholder="Chek soat nechida olingan? (masalan: 17:45)" />
+      <input type="text" id="receipt-card" placeholder="Qaysi kartadan? (oxirgi 4 raqami, masalan: 1234)" maxlength="4" />
+      <button class="btn-pro" onclick="submitReceiptForCheck()">Tekshirishga yuborish</button>
     </div>
 
-    <!-- Admin Panel (faqat muniraparpiyeva600@gmail.com uchun) -->
+    <div class="card">
+      <h3>Mix AI Pro 🚀 (Google Play)</h3>
+      <p>50% token tejash va barcha AI modellarga cheksiz so'rov.</p>
+      <button id="buy-pro-btn" class="btn-pro" onclick="buyMixAIPro()">Mix AI Pro sotib olish (50 000 so'm)</button>
+      <button class="btn-secondary" onclick="restorePurchases()">Xaridni tiklash</button>
+    </div>
+
     <div class="card" id="admin-panel" style="display:none; border-color:#f59e0b;">
       <h3 style="color:#fbbf24;">👑 Admin Panel</h3>
-      <p>Foydalanuvchi emailini kiritib, unga Mix AI Pro sovg'a qiling:</p>
-      <input type="email" id="gift-email" placeholder="user@gmail.com" />
+      <p>Foydalanuvchiga Pro sovg'a qilish uchun Telegram ID kiriting:</p>
+      <input type="text" id="gift-tg-id" placeholder="Telegram ID (masalan: 123456789)" />
       <button class="btn-pro" onclick="giftProToUser()">Pro sovg'a qilish</button>
     </div>
 
-    <!-- Akkaunt boshqaruvi -->
     <div class="card">
       <h3>Akkaunt</h3>
       <button class="btn-secondary" onclick="signOutUser()">Chiqish</button>
@@ -161,32 +126,26 @@
     </div>
   </main>
 
-  <!-- Chat kiritish paneli -->
   <div class="chat-input-bar" id="chat-bar">
     <input type="text" id="prompt-input" placeholder="Savolingizni yozing..." />
     <button class="btn-primary" onclick="sendPrompt()">Yuborish</button>
   </div>
 
-  <!-- Pastki menyu -->
   <nav>
     <button id="nav-chat" class="active" onclick="openTab('chat-tab')">💬 Chat</button>
     <button id="nav-ai" onclick="openTab('ai-tab')">🤖 AI Katalog</button>
     <button id="nav-profile" onclick="openTab('profile-tab')">⭐ Pro / Profil</button>
   </nav>
 
-  <!-- Agar alohida billing.js va auth.js fayllaringiz bo'lsa ulanadi -->
   <script src="billing.js"></script>
   <script src="auth.js"></script>
-
   <script>
-    const ADMIN_MAIL = "muniraparpiyeva600@gmail.com";
-
-    // Boshlang'ich AI ro'yxati
+    const ADMIN_TG = "7433342765";
     const defaultAIs = [
       { name: "Gemini", url: "https://aistudio.google.com/", key: "" },
       { name: "OpenAI (ChatGPT)", url: "https://platform.openai.com/api-keys", key: "" },
       { name: "Claude (Anthropic)", url: "https://console.anthropic.com/", key: "" },
-      { name: "Free.ai / OpenRouter", url: "https://openrouter.ai/keys", key: "" }
+      { name: "OpenRouter / Free AI", url: "https://openrouter.ai/keys", key: "" }
     ];
 
     function getAIs() {
@@ -196,9 +155,8 @@
 
     function renderAIs() {
       const list = document.getElementById("ai-list");
-      const ais = getAIs();
       list.innerHTML = "";
-      ais.forEach((ai, i) => {
+      getAIs().forEach(ai => {
         const div = document.createElement("div");
         div.className = "ai-item";
         div.innerHTML = `
@@ -206,9 +164,7 @@
             <div style="font-weight:700; font-size:14px;">${ai.name}</div>
             <a href="${ai.url}" target="_blank">Token olish sahifasi ↗</a>
           </div>
-          <span style="font-size:12px; color:${ai.key ? '#22c55e' : '#94a3b8'}">
-            ${ai.key ? "Ulangan" : "Token kiritilmagan"}
-          </span>
+          <span style="font-size:12px; color:${ai.key ? '#22c55e' : '#94a3b8'}">${ai.key ? "Ulangan" : "Token yo'q"}</span>
         `;
         list.appendChild(div);
       });
@@ -226,10 +182,9 @@
       document.getElementById("new-ai-url").value = "";
       document.getElementById("new-ai-key").value = "";
       renderAIs();
-      alert(name + " muvaffaqiyatli qo'shildi!");
+      alert(name + " qo'shildi!");
     }
 
-    // Tab almashtirish
     function openTab(tabId) {
       document.querySelectorAll("main").forEach(m => m.classList.remove("active"));
       document.getElementById(tabId).classList.add("active");
@@ -240,17 +195,15 @@
       document.getElementById("chat-bar").style.display = tabId === "chat-tab" ? "flex" : "none";
     }
 
-    // Chat yuborish
     function sendPrompt() {
       const input = document.getElementById("prompt-input");
       const text = input.value.trim();
       if (!text) return;
       const box = document.getElementById("chat-box");
-
-      const userMsg = document.createElement("div");
-      userMsg.className = "msg user";
-      userMsg.textContent = text;
-      box.appendChild(userMsg);
+      const uMsg = document.createElement("div");
+      uMsg.className = "msg user";
+      uMsg.textContent = text;
+      box.appendChild(uMsg);
       input.value = "";
       box.scrollTop = box.scrollHeight;
 
@@ -258,20 +211,10 @@
         const aiMsg = document.createElement("div");
         aiMsg.className = "msg ai";
         const ais = getAIs().map(a => a.name).join(", ");
-        aiMsg.innerHTML = `<b>Birlashtirilgan javob (${ais}):</b><br>Sizning so'rovingiz qabul qilindi: "${text}". Haqiqiy javoblar olish uchun <b>AI Katalog</b> bo'limida API tokeningizni kiriting.`;
+        aiMsg.innerHTML = `<b>Birlashtirilgan javob (${ais}):</b><br>"${text}" so'rovi qabul qilindi. To'liq javoblar uchun <b>AI Katalog</b> bo'limida API token kiriting.`;
         box.appendChild(aiMsg);
         box.scrollTop = box.scrollHeight;
-      }, 600);
-    }
-
-    // Google Sign-In
-    async function handleGoogleLogin() {
-      if (typeof signInWithGoogle === "function") {
-        await signInWithGoogle();
-        checkSession();
-      } else {
-        alert("Google Sign-In plagini ulanmagan (auth.js ni tekshiring).");
-      }
+      }, 500);
     }
 
     function skipLoginAsGuest() {
@@ -295,14 +238,12 @@
 
       if (savedUser) {
         const u = JSON.parse(savedUser);
-        info.textContent = `${u.name} (${u.email})`;
+        info.textContent = `${u.name} (${u.username}, ID: ${u.id})`;
         loginAgainBtn.style.display = "none";
-        if (u.email && u.email.toLowerCase() === ADMIN_MAIL.toLowerCase()) {
-          adminPanel.style.display = "flex";
-        }
+        adminPanel.style.display = String(u.id) === ADMIN_TG ? "flex" : "none";
       } else {
         info.textContent = "Mehmon foydalanuvchi";
-        loginAgainBtn.style.display = "flex";
+        loginAgainBtn.style.display = "block";
         adminPanel.style.display = "none";
       }
 
@@ -320,24 +261,15 @@
     }
 
     function giftProToUser() {
-      const email = document.getElementById("gift-email").value.trim();
-      if (!email) return alert("Email kiriting!");
-      alert(email + " foydalanuvchisiga Mix AI Pro muvaffaqiyatli sovg'a qilindi!");
-      document.getElementById("gift-email").value = "";
-    }
-
-    function signOutUser() {
-      localStorage.removeItem("mixai_user");
-      localStorage.removeItem("mixai_guest");
-      localStorage.removeItem("mixai_is_admin");
-      if (typeof signOutGoogle === "function") signOutGoogle();
-      location.reload();
+      const tgId = document.getElementById("gift-tg-id").value.trim();
+      if (!tgId) return alert("Telegram ID kiriting!");
+      alert("ID " + tgId + " ga Mix AI Pro sovg'a qilindi!");
+      document.getElementById("gift-tg-id").value = "";
     }
 
     function deleteAccount() {
-      if (confirm("Haqiqatan ham akkauntingiz va barcha saqlangan ma'lumotlarni o'chirmoqchimisiz?")) {
+      if (confirm("Akkaunt va barcha ma'lumotlarni o'chirmoqchimisiz?")) {
         localStorage.clear();
-        alert("Akkauntingiz o'chirildi.");
         location.reload();
       }
     }

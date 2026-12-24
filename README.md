@@ -1,10 +1,19 @@
-# Mix AI v4 (Android APK)
+# Mix AI (Full Project v2)
 
-## Tuzatishlar va yangiliklar
-- **JavaScript sintaksis xatosi 100% tuzatildi:** endi barcha tugmalar (Kirish, Ro'yxatdan o'tish, Admin, Pro, +, Yuborish) darhol ishlaydi.
-- **Ro'yxatdan o'tish tugmasi:**
-  1. Tepada (header) yashil **"Kirish"** tugmasi.
-  2. Bosh ekrandagi asosiy kartada **"Ro'yxatdan o'tish"** tugmasi.
-- **Karta raqami ulandi:** `5614680577285304` (`Mix AI`, `50 000 so'm`).
-- **Admin Panel:** Faqat `muniraparpiyeva600@gmail.com` bilan kirganda tepada **Admin** tugmasi chiqadi.
-- **Kamida 3 ta AI sharti** va **Mix AI Pro** (50% token tejash).
+Ushbu ZIP ichida (ortiqcha `p`siz):
+- `package.json` — toʻgʻri JSON formatda (Capacitor + RevenueCat)
+- `capacitor.config.json` — Android sozlamalari
+- `.github/workflows/build.yml` — GitHub Actions orqali APK yigʻuvchi fayl
+- `www/index.html` — Mix AI asosiy ilovasi (+ chek yuklash, vaqt va karta 4 raqami bilan)
+- `www/auth.js` — `@rpauthorization_bot` orqali roʻyxatdan oʻtish
+- `www/billing.js` — `myname4455.pythonanywhere.com/verify-receipt` ga chek yuborish + 2 daqiqa kutish taymeri + RevenueCat
+- `flask_app.py` — PythonAnywhere uchun Flask + Webhook + Gemini API chek tekshiruvchi server
+
+## Termux’da ochish va GitHub’ga yuborish:
+```bash
+unzip -o ~/storage/downloads/mix-ai-full-v2.zip -d ~/mix-ai
+cd ~/mix-ai
+git add .
+git commit -m "Mix AI v2: receipt upload + PythonAnywhere Gemini verification"
+git push
+```

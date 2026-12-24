@@ -2,8 +2,7 @@
   "appId": "com.mixai.app",
   "appName": "Mix AI",
   "webDir": "www",
-  "bundledWebRuntime": false,
-  "android": {
-    "allowMixedContent": true
+  "server": {
+    "androidScheme": "https"
   }
 }
