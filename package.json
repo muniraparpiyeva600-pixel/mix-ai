@@ -1,7 +1,7 @@
 {
   "name": "mix-ai",
-  "version": "1.0.0",
-  "description": "Mix AI — Multi-AI Aggregator Android App",
+  "version": "3.0.0",
+  "description": "Mix AI — Multi-AI Aggregator Android App with Google Login, Admin Panel & Mix AI Pro",
   "private": true,
   "scripts": {
     "build": "echo 'Static files in www/'"
