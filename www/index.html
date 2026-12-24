@@ -87,23 +87,29 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 145px;
+      max-width: 135px;
       display: block;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
-    .pro-btn, .admin-btn, .auth-chip {
+    .pro-btn, .admin-btn, .reg-btn {
       border-radius: 999px;
-      padding: 6px 10px;
+      padding: 6px 9px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .reg-btn {
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
     }
 
     .pro-btn {
@@ -499,6 +505,7 @@
       </div>
     </div>
     <div class="header-actions">
+      <button id="openLoginBtn" class="reg-btn">Kirish</button>
       <button id="openAdminBtn" class="admin-btn hidden">Admin</button>
       <button id="openProModalBtn" class="pro-btn">Pro</button>
       <button id="openCatalogBtn" class="plus-btn" title="AI ro'yxati">+</button>
@@ -517,8 +524,9 @@
       <p id="welcomeUserText">Tizimga kiring va kamida <b>3 ta</b> sun'iy intellekt (API key) ulang.</p>
       <p class="hint">Pastdagi tugmani yoki tepadan <b>+</b> ni bosib, AI'lar ro'yxatini oching.</p>
       <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
-        <button class="setup-btn" style="margin-top:0;" id="welcomeOpenCatalogBtn">AI'lar ro'yxatini ochish</button>
-        <button class="secondary-btn" id="logoutBtn">Chiqish</button>
+        <button class="setup-btn" style="margin-top:0;" id="welcomeRegisterBtn">Ro'yxatdan o'tish</button>
+        <button class="setup-btn" style="margin-top:0;" id="welcomeOpenCatalogBtn">AI'lar ro'yxati</button>
+        <button class="secondary-btn hidden" id="logoutBtn">Chiqish</button>
       </div>
     </div>
   </main>
@@ -532,7 +540,8 @@
   <div class="modal-backdrop hidden" id="loginModal">
     <div class="modal">
       <div class="modal-header">
-        <h3>Google orqali kirish</h3>
+        <h3>Ro'yxatdan o'tish / Kirish</h3>
+        <button id="closeLoginBtn" class="close-btn">&times;</button>
       </div>
       <div class="modal-body">
         <p style="font-size:13px; color:#d1d5db; line-height:1.45;">
@@ -666,20 +675,16 @@
   </div>
 
   <script>
-    // =========================================================================
-    // KARTA RAQAMINGIZ VA ADMIN SOZLAMALARI:
-    // =========================================================================
     const PAYMENT_CONFIG = {
       cardNumber: "5614680577285304",
       cardOwner: "Mix AI",
       priceUZS: "50 000 so'm"
     };
     const ADMIN_EMAIL = "muniraparpiyeva600@gmail.com";
-    // =========================================================================
 
-    const STORAGE_KEY = "mix_ai_providers_v3";
-    const USERS_KEY = "mix_ai_users_v3";
-    const CURRENT_USER_KEY = "mix_ai_current_user_v3";
+    const STORAGE_KEY = "mix_ai_providers_v4";
+    const USERS_KEY = "mix_ai_users_v4";
+    const CURRENT_USER_KEY = "mix_ai_current_user_v4";
     const MIN_REQUIRED_AIS = 3;
     const COOLDOWN_MS = 60 * 60 * 1000;
 
@@ -696,20 +701,20 @@
       { id: "free.ai", name: "free.ai", type: "openai", desc: "Bepul AI API xizmati", tokenUrl: "https://free.ai/", apiUrl: "https://api.free.ai/v1/chat/completions", model: "gpt-4o-mini" }
     ];
 
-    let providers = loadJSON(STORAGE_KEY, []);
-    let users = loadJSON(USERS_KEY, []);
-    let currentUserEmail = localStorage.getItem(CURRENT_USER_KEY) || "";
-    let selectedCatalogItem = null;
-    let selectedProviderId = null;
-
     function loadJSON(key, fallback) {
       try {
-        const raw = localStorage.getItem(key);
+        var raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
       } catch (e) {
         return fallback;
       }
     }
+
+    var providers = loadJSON(STORAGE_KEY, []);
+    var users = loadJSON(USERS_KEY, []);
+    var currentUserEmail = localStorage.getItem(CURRENT_USER_KEY) || "";
+    var selectedCatalogItem = null;
+    var selectedProviderId = null;
 
     function saveUsers() {
       localStorage.setItem(USERS_KEY, JSON.stringify(users));
@@ -721,7 +726,7 @@
 
     function getCurrentUser() {
       if (!currentUserEmail) return null;
-      return users.find((u) => u.email === currentUserEmail) || null;
+      return users.find(function(u) { return u.email === currentUserEmail; }) || null;
     }
 
     function isAdminUser(user) {
@@ -729,7 +734,7 @@
     }
 
     function isProActive() {
-      const u = getCurrentUser();
+      var u = getCurrentUser();
       return Boolean(u && (u.pro === true || isAdminUser(u)));
     }
 
@@ -737,28 +742,34 @@
       return ai.disabledUntil && Date.now() < ai.disabledUntil;
     }
 
-    function checkAuthGate() {
-      const user = getCurrentUser();
-      const loginModal = document.getElementById("loginModal");
-      if (!user) {
-        loginModal.classList.remove("hidden");
-      } else {
-        loginModal.classList.add("hidden");
-      }
+    function openLoginModal() {
+      document.getElementById("loginStatusText").textContent = "";
+      document.getElementById("loginModal").classList.remove("hidden");
     }
 
     function updateHeaderAndStrip() {
-      const user = getCurrentUser();
-      const strip = document.getElementById("aiStrip");
-      const activeCountText = document.getElementById("activeCountText");
-      const lockBanner = document.getElementById("lockBanner");
-      const proBadge = document.getElementById("proBadge");
-      const proBtn = document.getElementById("openProModalBtn");
-      const adminBtn = document.getElementById("openAdminBtn");
-      const welcomeUserText = document.getElementById("welcomeUserText");
+      var user = getCurrentUser();
+      var strip = document.getElementById("aiStrip");
+      var activeCountText = document.getElementById("activeCountText");
+      var lockBanner = document.getElementById("lockBanner");
+      var proBadge = document.getElementById("proBadge");
+      var proBtn = document.getElementById("openProModalBtn");
+      var adminBtn = document.getElementById("openAdminBtn");
+      var loginBtn = document.getElementById("openLoginBtn");
+      var welcomeUserText = document.getElementById("welcomeUserText");
+      var welcomeRegisterBtn = document.getElementById("welcomeRegisterBtn");
+      var logoutBtn = document.getElementById("logoutBtn");
 
       if (user) {
         welcomeUserText.innerHTML = "Salom, <b>" + user.name + "</b> (" + user.email + ").<br/>Ilova ishlashi uchun kamida <b>3 ta</b> AI ulang.";
+        loginBtn.classList.add("hidden");
+        welcomeRegisterBtn.classList.add("hidden");
+        logoutBtn.classList.remove("hidden");
+      } else {
+        welcomeUserText.innerHTML = "Tizimga kiring va kamida <b>3 ta</b> sun'iy intellekt (API key) ulang.";
+        loginBtn.classList.remove("hidden");
+        welcomeRegisterBtn.classList.remove("hidden");
+        logoutBtn.classList.add("hidden");
       }
 
       if (isAdminUser(user)) {
@@ -778,17 +789,17 @@
       }
 
       strip.innerHTML = "";
-      let activeCount = 0;
+      var activeCount = 0;
 
-      providers.forEach((ai) => {
-        const paused = isPaused(ai);
-        const hasKey = Boolean(ai.apiKey && ai.apiKey.trim());
+      providers.forEach(function(ai) {
+        var paused = isPaused(ai);
+        var hasKey = Boolean(ai.apiKey && ai.apiKey.trim());
         if (!paused && hasKey) activeCount++;
 
-        const chip = document.createElement("button");
+        var chip = document.createElement("button");
         chip.className = "ai-chip";
-        const dotClass = paused ? "dot paused" : hasKey ? "dot" : "dot nokey";
-        const label = paused ? ai.name + " (to'xtatilgan)" : ai.name;
+        var dotClass = paused ? "dot paused" : hasKey ? "dot" : "dot nokey";
+        var label = paused ? ai.name + " (to'xtatilgan)" : ai.name;
         chip.innerHTML = '<span class="' + dotClass + '"></span><span>' + label + '</span>';
         chip.onclick = function() { openManageModal(ai.id); };
         strip.appendChild(chip);
@@ -801,7 +812,7 @@
       }
 
       if (activeCount < MIN_REQUIRED_AIS) {
-        const need = MIN_REQUIRED_AIS - activeCount;
+        var need = MIN_REQUIRED_AIS - activeCount;
         lockBanner.classList.remove("hidden");
         lockBanner.innerHTML = "Ishlash uchun yana <b>" + need + " ta</b> AI ulang (jami kamida 3 ta bo'lishi shart). <b>+</b> tugmasini bosing.";
       } else {
@@ -810,21 +821,21 @@
     }
 
     function appendMessage(role, text, meta, sourcesText) {
-      const chat = document.getElementById("chatArea");
-      const div = document.createElement("div");
+      var chat = document.getElementById("chatArea");
+      var div = document.createElement("div");
       div.className = "msg " + role;
       if (meta) {
-        const m = document.createElement("div");
+        var m = document.createElement("div");
         m.className = "msg-meta";
         m.textContent = meta;
         div.appendChild(m);
       }
-      const content = document.createElement("div");
+      var content = document.createElement("div");
       content.textContent = text;
       div.appendChild(content);
 
       if (sourcesText) {
-        const s = document.createElement("div");
+        var s = document.createElement("div");
         s.className = "sources-box";
         s.textContent = sourcesText;
         div.appendChild(s);
@@ -837,7 +848,7 @@
 
     function compressPromptForPro(text) {
       if (!isProActive()) return text;
-      const cleaned = text.replace(/\s+/g, " ").trim();
+      var cleaned = text.replace(/\s+/g, " ").trim();
       return "Qisqa, aniq, ortiqcha so'zlarsiz javob ber (token tejash rejimi): " + cleaned;
     }
 
@@ -849,12 +860,12 @@
     }
 
     async function callGemini(ai, promptText) {
-      const sep = ai.url.indexOf("?") !== -1 ? "&" : "?";
-      const endpoint = ai.url + sep + "key=" + encodeURIComponent(ai.apiKey);
-      const bodyObj = { contents: [{ parts: [{ text: promptText }] }] };
+      var sep = ai.url.indexOf("?") !== -1 ? "&" : "?";
+      var endpoint = ai.url + sep + "key=" + encodeURIComponent(ai.apiKey);
+      var bodyObj = { contents: [{ parts: [{ text: promptText }] }] };
       if (isProActive()) bodyObj.generationConfig = { maxOutputTokens: 256, temperature: 0.4 };
 
-      const res = await fetch(endpoint, {
+      var res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(bodyObj)
@@ -866,12 +877,12 @@
       }
       if (!res.ok) return null;
 
-      const data = await res.json();
+      var data = await res.json();
       return (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || null;
     }
 
     async function callOpenAICompatible(ai, promptText) {
-      const bodyObj = {
+      var bodyObj = {
         model: ai.model || "gpt-4o-mini",
         messages: [{ role: "user", content: promptText }]
       };
@@ -880,7 +891,7 @@
         bodyObj.temperature = 0.4;
       }
 
-      const res = await fetch(ai.url, {
+      var res = await fetch(ai.url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -895,7 +906,7 @@
       }
       if (!res.ok) return null;
 
-      const data = await res.json();
+      var data = await res.json();
       return (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || null;
     }
 
@@ -911,16 +922,16 @@
     }
 
     async function handleSend() {
-      const user = getCurrentUser();
+      var user = getCurrentUser();
       if (!user) {
-        checkAuthGate();
+        openLoginModal();
         return;
       }
-      const input = document.getElementById("questionInput");
-      const rawQuestion = input.value.trim();
+      var input = document.getElementById("questionInput");
+      var rawQuestion = input.value.trim();
       if (!rawQuestion) return;
 
-      const activeAIs = providers.filter((ai) => ai.apiKey && !isPaused(ai));
+      var activeAIs = providers.filter(function(ai) { return ai.apiKey && !isPaused(ai); });
       if (activeAIs.length < MIN_REQUIRED_AIS) {
         appendMessage(
           "bot",
@@ -934,21 +945,21 @@
       input.value = "";
       appendMessage("user", rawQuestion);
 
-      const finalPrompt = compressPromptForPro(rawQuestion);
-      const loadingMsg = appendMessage(
+      var finalPrompt = compressPromptForPro(rawQuestion);
+      var loadingMsg = appendMessage(
         "bot",
-        activeAIs.map((a) => a.name).join(", ") + " tahlil qilmoqda...",
+        activeAIs.map(function(a) { return a.name; }).join(", ") + " tahlil qilmoqda...",
         isProActive() ? "Mix AI Pro (50% token tejash faol)" : "Mix AI"
       );
 
-      const results = await Promise.all(
-        activeAIs.map(async (ai) => {
-          const answer = await askProvider(ai, finalPrompt);
+      var results = await Promise.all(
+        activeAIs.map(async function(ai) {
+          var answer = await askProvider(ai, finalPrompt);
           return answer ? { name: ai.name, answer: answer, ai: ai } : null;
         })
       );
 
-      const validResults = results.filter(Boolean);
+      var validResults = results.filter(Boolean);
       loadingMsg.remove();
 
       if (validResults.length === 0) {
@@ -961,23 +972,22 @@
         return;
       }
 
-      const synthesizerAI = validResults.find((r) => r.ai.type === "gemini")?.ai || validResults[0].ai;
-      const combinedPrompt = [
+      var gemFound = validResults.find(function(r) { return r.ai.type === "gemini"; });
+      var synthesizerAI = gemFound ? gemFound.ai : validResults[0].ai;
+      var combinedPrompt = [
         "Savol: " + rawQuestion,
         "",
         "AI javoblari:",
-        validResults.map((r, i) => (i + 1) + ") " + r.name + ": " + r.answer).join("
-"),
+        validResults.map(function(r, i) { return (i + 1) + ") " + r.name + ": " + r.answer; }).join("\n"),
         "",
         isProActive()
           ? "Bularni birlashtirib, o'zbek tilida juda qisqa, lo'nda va eng aniq javob ber (50% token tejash)."
           : "Bularni tahlil qilib, o'zbek tilida eng kuchli va to'liq bitta javob tuzib ber."
-      ].join("
-");
+      ].join("\n");
 
-      const merged = await askProvider(synthesizerAI, combinedPrompt);
-      const sourcesText =
-        "Birlashtirildi: " + validResults.map((r) => r.name).join(" + ") +
+      var merged = await askProvider(synthesizerAI, combinedPrompt);
+      var sourcesText =
+        "Birlashtirildi: " + validResults.map(function(r) { return r.name; }).join(" + ") +
         (isProActive() ? " | ⚡ Pro: ~50% token tejaldi" : "");
 
       appendMessage(
@@ -988,18 +998,24 @@
       );
     }
 
-    // Google Login
+    // Event bindings
+    document.getElementById("openLoginBtn").onclick = openLoginModal;
+    document.getElementById("welcomeRegisterBtn").onclick = openLoginModal;
+    document.getElementById("closeLoginBtn").onclick = function() {
+      document.getElementById("loginModal").classList.add("hidden");
+    };
+
     document.getElementById("googleLoginBtn").onclick = function() {
-      const name = document.getElementById("googleNameInput").value.trim() || "Foydalanuvchi";
-      const email = document.getElementById("googleEmailInput").value.trim().toLowerCase();
-      const statusEl = document.getElementById("loginStatusText");
+      var name = document.getElementById("googleNameInput").value.trim() || "Foydalanuvchi";
+      var email = document.getElementById("googleEmailInput").value.trim().toLowerCase();
+      var statusEl = document.getElementById("loginStatusText");
 
       if (!email || email.indexOf("@") === -1) {
         statusEl.textContent = "To'g'ri Google email (masalan, example@gmail.com) kiriting.";
         return;
       }
 
-      let existing = users.find((u) => u.email === email);
+      var existing = users.find(function(u) { return u.email === email; });
       if (!existing) {
         existing = {
           name: name,
@@ -1023,17 +1039,17 @@
       currentUserEmail = "";
       localStorage.removeItem(CURRENT_USER_KEY);
       updateHeaderAndStrip();
-      checkAuthGate();
     };
 
-    // Admin Panel
     function renderAdminPanel() {
-      const list = document.getElementById("adminUserList");
-      const totalEl = document.getElementById("adminTotalUsers");
-      const proEl = document.getElementById("adminProUsers");
+      var list = document.getElementById("adminUserList");
+      var totalEl = document.getElementById("adminTotalUsers");
+      var proEl = document.getElementById("adminProUsers");
 
       totalEl.textContent = users.length;
-      proEl.textContent = users.filter((u) => u.pro || u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()).length;
+      proEl.textContent = users.filter(function(u) {
+        return u.pro || u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      }).length;
 
       list.innerHTML = "";
       if (users.length === 0) {
@@ -1041,18 +1057,18 @@
         return;
       }
 
-      users.forEach((u) => {
-        const isAdm = u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
-        const row = document.createElement("div");
+      users.forEach(function(u) {
+        var isAdm = u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        var row = document.createElement("div");
         row.className = "user-item";
 
-        const info = document.createElement("div");
+        var info = document.createElement("div");
         info.className = "user-info";
         info.innerHTML =
           "<strong>" + u.name + (u.pro || isAdm ? " ⭐ PRO" : "") + (isAdm ? " (Admin)" : "") + "</strong>" +
           "<span>" + u.email + "</span>";
 
-        const btn = document.createElement("button");
+        var btn = document.createElement("button");
         btn.className = "small-btn " + (u.pro ? "danger-btn" : "primary-btn");
         if (isAdm) {
           btn.textContent = "Admin";
@@ -1083,34 +1099,33 @@
       document.getElementById("adminModal").classList.add("hidden");
     };
 
-    // Catalog
     function renderCatalog(filterText) {
-      const list = document.getElementById("aiCatalogList");
+      var list = document.getElementById("aiCatalogList");
       list.innerHTML = "";
-      const q = (filterText || "").toLowerCase().trim();
+      var q = (filterText || "").toLowerCase().trim();
 
-      AI_CATALOG.filter((item) => {
+      AI_CATALOG.filter(function(item) {
         if (!q) return true;
-        return item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
-      }).forEach((item) => {
-        const alreadyAdded = providers.some((p) => p.catalogId === item.id && p.apiKey);
-        const row = document.createElement("div");
+        return item.name.toLowerCase().indexOf(q) !== -1 || item.desc.toLowerCase().indexOf(q) !== -1;
+      }).forEach(function(item) {
+        var alreadyAdded = providers.some(function(p) { return p.catalogId === item.id && p.apiKey; });
+        var row = document.createElement("div");
         row.className = "catalog-item";
 
-        const info = document.createElement("div");
+        var info = document.createElement("div");
         info.className = "catalog-info";
         info.innerHTML = "<strong>" + item.name + (alreadyAdded ? " ✓" : "") + "</strong><span>" + item.desc + "</span>";
 
-        const actions = document.createElement("div");
+        var actions = document.createElement("div");
         actions.className = "catalog-actions";
 
-        const link = document.createElement("a");
+        var link = document.createElement("a");
         link.href = item.tokenUrl;
         link.target = "_blank";
         link.className = "small-btn link-btn";
         link.textContent = "Token olish";
 
-        const addBtn = document.createElement("button");
+        var addBtn = document.createElement("button");
         addBtn.className = "small-btn primary-btn";
         addBtn.textContent = alreadyAdded ? "Yangilash" : "API qo'yish";
         addBtn.onclick = function() { openAddKeyModal(item); };
@@ -1132,7 +1147,7 @@
       selectedCatalogItem = item;
       document.getElementById("addKeyTitle").textContent = item.name + " — API Key";
       document.getElementById("addKeyDesc").textContent = item.desc;
-      const existing = providers.find((p) => p.catalogId === item.id);
+      var existing = providers.find(function(p) { return p.catalogId === item.id; });
       document.getElementById("apiKeyInput").value = existing ? existing.apiKey : "";
       document.getElementById("apiUrlInput").value = existing ? existing.url : item.apiUrl;
       document.getElementById("apiModelInput").value = existing ? existing.model : item.model;
@@ -1142,14 +1157,14 @@
     }
 
     function openManageModal(id) {
-      const ai = providers.find((p) => p.id === id);
+      var ai = providers.find(function(p) { return p.id === id; });
       if (!ai) return;
       selectedProviderId = id;
       document.getElementById("manageTitle").textContent = ai.name;
       document.getElementById("manageKeyInput").value = ai.apiKey || "";
-      const st = document.getElementById("manageStatus");
+      var st = document.getElementById("manageStatus");
       if (isPaused(ai)) {
-        const mins = Math.ceil((ai.disabledUntil - Date.now()) / 60000);
+        var mins = Math.ceil((ai.disabledUntil - Date.now()) / 60000);
         st.textContent = "Vaqtincha to'xtatilgan (" + mins + " daqiqa qoldi). " + (ai.lastReason || "");
       } else {
         st.textContent = "Holati: Faol";
@@ -1171,15 +1186,15 @@
     };
     document.getElementById("saveKeyBtn").onclick = function() {
       if (!selectedCatalogItem) return;
-      const apiKey = document.getElementById("apiKeyInput").value.trim();
-      const apiUrl = document.getElementById("apiUrlInput").value.trim();
-      const model = document.getElementById("apiModelInput").value.trim();
+      var apiKey = document.getElementById("apiKeyInput").value.trim();
+      var apiUrl = document.getElementById("apiUrlInput").value.trim();
+      var model = document.getElementById("apiModelInput").value.trim();
       if (!apiKey) {
         alert("Iltimos, API key ni kiriting!");
         return;
       }
 
-      const existing = providers.find((p) => p.catalogId === selectedCatalogItem.id);
+      var existing = providers.find(function(p) { return p.catalogId === selectedCatalogItem.id; });
       if (existing) {
         existing.apiKey = apiKey;
         existing.url = apiUrl;
@@ -1208,7 +1223,7 @@
       document.getElementById("manageModal").classList.add("hidden");
     };
     document.getElementById("updateKeyBtn").onclick = function() {
-      const ai = providers.find((p) => p.id === selectedProviderId);
+      var ai = providers.find(function(p) { return p.id === selectedProviderId; });
       if (!ai) return;
       ai.apiKey = document.getElementById("manageKeyInput").value.trim();
       saveProviders();
@@ -1216,7 +1231,7 @@
       document.getElementById("manageModal").classList.add("hidden");
     };
     document.getElementById("reactivateBtn").onclick = function() {
-      const ai = providers.find((p) => p.id === selectedProviderId);
+      var ai = providers.find(function(p) { return p.id === selectedProviderId; });
       if (!ai) return;
       ai.disabledUntil = 0;
       ai.lastReason = "";
@@ -1225,18 +1240,17 @@
       document.getElementById("manageModal").classList.add("hidden");
     };
     document.getElementById("deleteAiBtn").onclick = function() {
-      providers = providers.filter((p) => p.id !== selectedProviderId);
+      providers = providers.filter(function(p) { return p.id !== selectedProviderId; });
       saveProviders();
       updateHeaderAndStrip();
       document.getElementById("manageModal").classList.add("hidden");
     };
 
-    // Pro Modal
     document.getElementById("paymentCardDisplay").textContent = PAYMENT_CONFIG.cardNumber;
     document.getElementById("paymentOwnerDisplay").textContent = PAYMENT_CONFIG.cardOwner;
 
     document.getElementById("openProModalBtn").onclick = function() {
-      const st = document.getElementById("proStatusText");
+      var st = document.getElementById("proStatusText");
       st.textContent = isProActive() ? "Mix AI Pro sizda allaqachon faol! (50% token tejash ishlamoqda)" : "";
       document.getElementById("proModal").classList.remove("hidden");
     };
@@ -1251,8 +1265,11 @@
       }
     };
     document.getElementById("confirmProPayBtn").onclick = function() {
-      const u = getCurrentUser();
-      if (!u) return;
+      var u = getCurrentUser();
+      if (!u) {
+        openLoginModal();
+        return;
+      }
       u.pro = true;
       saveUsers();
       updateHeaderAndStrip();
@@ -1268,7 +1285,6 @@
     });
 
     updateHeaderAndStrip();
-    checkAuthGate();
   </script>
 </body>
 </html>

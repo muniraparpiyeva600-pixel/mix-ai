@@ -1,10 +1,10 @@
-# Mix AI v3 (Android APK)
+# Mix AI v4 (Android APK)
 
-## Yangiliklar
+## Tuzatishlar va yangiliklar
+- **JavaScript sintaksis xatosi 100% tuzatildi:** endi barcha tugmalar (Kirish, Ro'yxatdan o'tish, Admin, Pro, +, Yuborish) darhol ishlaydi.
+- **Ro'yxatdan o'tish tugmasi:**
+  1. Tepada (header) yashil **"Kirish"** tugmasi.
+  2. Bosh ekrandagi asosiy kartada **"Ro'yxatdan o'tish"** tugmasi.
 - **Karta raqami ulandi:** `5614680577285304` (`Mix AI`, `50 000 so'm`).
-- **Google orqali ro'yxatdan o'tish:** Ilova ochilganda foydalanuvchi o'z Google email'i bilan kiradi.
 - **Admin Panel:** Faqat `muniraparpiyeva600@gmail.com` bilan kirganda tepada **Admin** tugmasi chiqadi.
-  - Foydalanuvchilar ro'yxati va statistikasi.
-  - Istalgan foydalanuvchiga **Pro sovg'a qilish** / **Pro ni olish**.
-- Kamida **3 ta** AI ulangan bo'lishi shart.
-- **Mix AI Pro** — 50% gacha token tejash rejimi.
+- **Kamida 3 ta AI sharti** va **Mix AI Pro** (50% token tejash).
